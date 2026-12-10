@@ -7,7 +7,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "check": "node scripts/check.js",
-    "build": "node --check server.js && node --check scripts/check.js",
+    "build": "node --check server.js && node --check scripts/check.js && mkdir -p dist && cp -r public/* dist/",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
