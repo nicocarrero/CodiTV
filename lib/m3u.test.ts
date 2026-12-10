@@ -1,0 +1,170 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  parseM3U,
+  mergeChannels,
+  buildBlocklistSet,
+  channelMatchesQuery,
+  extractIptvCatLinks,
+  isDirectvChannel,
+  is247Channel,
+  buildZappingLineup,
+  stripTagsAndCleanName,
+  PRINCIPALES_GROUP
+} from './m3u.js';
+
+test('parseM3U handles commas inside user-agent and #EXTVLCOPT headers', () => {
+  const sample = `#EXTM3U
+#EXTINF:-1 tvg-id="AmericaTV.ar@SD" tvg-logo="https://img.test/am.png" user-agent="Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Mobile Safari/537.36" http-referrer="https://america.example.com/" group-title="General",América TV (720p) [Not 24/7]
+https://cdn.example.com/america/index.m3u8
+#EXTINF:-1 tvg-id="CronicaTV.ar",Crónica TV (1080p) [Geo-blocked]
+#EXTVLCOPT:.http-referrer=https://cronica.example.com/
+#EXTVLCOPT:http-user-agent=VLC/3.0.18
+https://cdn.example.com/cronica/index.m3u8
+`;
+
+  const entries = parseM3U(sample);
+  assert.equal(entries.length, 2);
+  assert.equal(entries[0].name, 'América TV');
+  assert.equal(entries[0].quality, '720p');
+  assert.deepEqual(entries[0].flags, ['Not 24/7']);
+  assert.match(entries[0].userAgent, /Chrome\/112\.0\.0\.0/);
+  assert.equal(entries[0].referrer, 'https://america.example.com/');
+
+  assert.equal(entries[1].name, 'Crónica TV');
+  assert.equal(entries[1].quality, '1080p');
+  assert.deepEqual(entries[1].flags, ['Geo-blocked']);
+  assert.equal(entries[1].referrer, 'https://cronica.example.com/');
+  assert.equal(entries[1].userAgent, 'VLC/3.0.18');
+});
+
+test('mergeChannels merges A24.ar@SD and A24.ar, respects exact alias table, and separates regional variants', () => {
+  const entries = parseM3U(`#EXTM3U
+#EXTINF:-1 tvg-id="A24.ar@SD" group-title="News",A24 (1080p)
+https://s1.example.com/a24.m3u8
+#EXTINF:-1 tvg-id="A24.ar" group-title="News",A24 (720p)
+https://s2.example.com/a24.m3u8
+#EXTINF:-1 tvg-id="ElTrece.ar@SD" group-title="Entertainment",El Trece (1080p)
+https://s1.example.com/13.m3u8
+#EXTINF:-1 tvg-id="" tvg-country="AR",Canal 13
+https://s2.example.com/13.m3u8
+#EXTINF:-1 tvg-id="AmericaTV.ar",América TV (720p)
+https://s1.example.com/america.m3u8
+#EXTINF:-1 tvg-id="AmericaTucuman.ar",América Tucumán (720p)
+https://s1.example.com/america-tuc.m3u8
+#EXTINF:-1 tvg-id="Canal7.gt@SD",Canal 7 (720p)
+https://gt.example.com/canal7.m3u8
+#EXTINF:-1 tvg-id="TVPublica.ar",TV Pública (TVP) (1080p)
+https://ar.example.com/tvp.m3u8
+`);
+
+  const channels = mergeChannels(entries);
+
+  const a24 = channels.find((c) => c.name === 'A24');
+  assert.ok(a24);
+  assert.equal(a24.group, PRINCIPALES_GROUP);
+  assert.equal(a24.sources.length, 2);
+
+  const elTrece = channels.find((c) => c.name === 'El Trece');
+  assert.ok(elTrece);
+  assert.equal(elTrece.sources.length, 2);
+  assert.equal(channelMatchesQuery(elTrece, '13'), true);
+
+  const america = channels.find((c) => c.name === 'América TV');
+  const americaTuc = channels.find((c) => c.name === 'América Tucumán');
+  assert.ok(america);
+  assert.ok(americaTuc);
+  assert.notEqual(america.id, americaTuc.id);
+  assert.equal(america.sources.length, 1);
+  assert.equal(americaTuc.sources.length, 1);
+  assert.notEqual(americaTuc.group, PRINCIPALES_GROUP);
+
+  const tvp = channels.find((c) => c.name === 'TV Pública');
+  const canal7Gt = channels.find((c) => c.tvgId === 'canal7.gt');
+  assert.ok(tvp);
+  assert.ok(canal7Gt);
+  assert.equal(tvp.sources.length, 1);
+  assert.equal(canal7Gt.sources.length, 1);
+});
+
+test('mergeChannels excludes blocklist tvg-id entries', () => {
+  const entries = parseM3U(`#EXTM3U
+#EXTINF:-1 tvg-id="BlockedChannel.ar@SD",Blocked Channel
+https://bad.example.com/live.m3u8
+#EXTINF:-1 tvg-id="Telefe.ar@SD",Telefe (1080p)
+https://good.example.com/telefe.m3u8
+`);
+  const blocklist = buildBlocklistSet([{ channel: 'BlockedChannel.ar', reason: 'dmca' }]);
+  const channels = mergeChannels(entries, blocklist);
+  assert.equal(channels.length, 1);
+  assert.equal(channels[0].name, 'Telefe');
+});
+
+test('extractIptvCatLinks extracts deduplicated m3u8 URLs from iptvcat HTML', () => {
+  const html = `
+    <span data-clipboard-text="https://list.iptvcat.net/my_list/s/abc123.m3u8">copy</span>
+    <a href="https://list.iptvcat.net/my_list/s/abc123.m3u8">Download</a>
+    <a href="https://list.iptvcat.net/my_list/s/def456.m3u8">Download</a>
+  `;
+  assert.deepEqual(extractIptvCatLinks(html), [
+    'https://list.iptvcat.net/my_list/s/abc123.m3u8',
+    'https://list.iptvcat.net/my_list/s/def456.m3u8'
+  ]);
+});
+
+test('stripTagsAndCleanName cleans iptvcat duplicated titles and country prefixes', () => {
+  assert.equal(stripTagsAndCleanName('5TV Corrientes,AR | 5TV Corrientes').cleanName, '5TV Corrientes');
+  assert.equal(stripTagsAndCleanName('AR | Net TV,Net TV').cleanName, 'Net TV');
+  assert.equal(stripTagsAndCleanName('AL Jazeera Arabic Live,AR:AL Jazeera Arabic Live').cleanName, 'AL Jazeera Arabic Live');
+  assert.equal(stripTagsAndCleanName('LAT | ESPN 2 (720p)').cleanName, 'ESPN 2');
+});
+
+test('isDirectvChannel, expanded Principales, 24/7 tagging and buildZappingLineup work cleanly', () => {
+  assert.equal(isDirectvChannel({ name: 'ESPN 2 Latin America Argentina', tvgId: 'espn2.us' }), true);
+  assert.equal(isDirectvChannel({ name: 'HBO Latin America', tvgId: 'hbolatinamerica.us' }), true);
+  assert.equal(isDirectvChannel({ name: 'Discovery Channel Indonesia', tvgId: 'discoverychannel.id' }), false);
+  assert.equal(isDirectvChannel({ name: 'Warner TV', tvgId: 'warnertv.cz' }), false);
+
+  assert.equal(is247Channel({ name: 'El Chavo TV', tvgId: 'elchavotv.mx' }), true);
+  assert.equal(is247Channel({ name: 'Bob Esponja Pantalones Cuadrados', tvgId: 'bob.us' }), true);
+  assert.equal(is247Channel({ name: 'Bob Esponja', tvgId: 'bobesponja.de' }), false);
+
+  const entries = parseM3U(`#EXTM3U
+#EXTINF:-1 tvg-id="AbcLocal.ar" group-title="General",ABTV Bariloche
+https://s1.example.com/abtv.m3u8
+#EXTINF:-1 tvg-id="HBOLatinAmerica.us" group-title="Movies",HBO Latin America (720p)
+https://s1.example.com/hbo.m3u8
+#EXTINF:-1 tvg-id="ElChavoTV.mx" group-title="Kids",El Chavo TV (1080p)
+https://s1.example.com/chavo.m3u8
+#EXTINF:-1 tvg-id="Telefe.ar" group-title="General",Telefe (1080p)
+https://s1.example.com/telefe.m3u8
+#EXTINF:-1 tvg-id="VevoLatino.us" group-title="Music",Vevo Latino (1080p)
+https://s1.example.com/vevo.m3u8
+`);
+  const merged = mergeChannels(entries);
+  assert.equal(merged[0].name, 'Telefe');
+
+  const hbo = merged.find((c) => c.name === 'HBO Latin America');
+  const chavo = merged.find((c) => c.name === 'El Chavo TV');
+  const vevo = merged.find((c) => c.name === 'Vevo Latino');
+  const local = merged.find((c) => c.name === 'ABTV Bariloche');
+
+  assert.equal(hbo.isPrincipal, true);
+  assert.equal(hbo.group, 'Cine y Series');
+  assert.equal(chavo.isPrincipal, true);
+  assert.equal(chavo.is247, true);
+  assert.equal(vevo.is247, true);
+  assert.equal(local.isPrincipal, false);
+
+  // Mark all except local as live and check buildZappingLineup
+  for (const ch of merged) {
+    ch.sources[0].status = ch.name === 'ABTV Bariloche' ? 'dead' : 'ok';
+  }
+  const lineup = buildZappingLineup(merged);
+  assert.ok(lineup.some((c) => c.name === 'Telefe'));
+  assert.ok(lineup.some((c) => c.name === 'El Chavo TV'));
+  assert.ok(lineup.some((c) => c.name === 'HBO Latin America'));
+  assert.ok(lineup.some((c) => c.name === 'Vevo Latino'));
+  assert.equal(lineup.some((c) => c.name === 'ABTV Bariloche'), false);
+});
+

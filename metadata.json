@@ -1,0 +1,6 @@
+{
+  "name": "CodiTV",
+  "description": "Agregador de TV en vivo con guía de canales, fallback automático y app Android TV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

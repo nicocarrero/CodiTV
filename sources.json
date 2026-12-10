@@ -1,0 +1,20 @@
+[
+  {
+    "id": "iptv-org-world",
+    "name": "IPTV-Org Mundial",
+    "url": "https://iptv-org.github.io/iptv/index.m3u",
+    "enabled": true
+  },
+  {
+    "id": "ip-tv-argentina",
+    "name": "IP-TV Argentina (238)",
+    "url": "https://ip-tv.app/m3u/Argentina_238.m3u",
+    "enabled": true
+  },
+  {
+    "id": "iptvcat-argentina",
+    "name": "IPTVCat Argentina",
+    "url": "https://iptvcat.net/argentina__1",
+    "enabled": true
+  }
+]
