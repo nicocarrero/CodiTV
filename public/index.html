@@ -1574,7 +1574,7 @@
 
   <!-- Minimalist Fullscreen Player -->
   <section id="playerOverlay" class="player-overlay" role="dialog" aria-modal="true" aria-label="Reproductor de TV">
-    <video id="videoEl" class="player-video" playsinline autoplay></video>
+    <video id="videoEl" class="player-video" playsinline autoplay preload="auto"></video>
 
     <div id="playerToast" class="player-toast" role="status" aria-live="assertive"></div>
 
@@ -1668,7 +1668,7 @@
       const FAVORITES_KEY = 'coditv_favorites';
       const STICKY_SOURCES_KEY = 'coditv_sticky_sources';
       const THEME_KEY = 'coditv_theme';
-      const WATCHDOG_MS = 10000;
+      const WATCHDOG_MS = 5500;
       const HUD_HIDE_MS = 3500;
       const PAGE_BATCH_SIZE = 72;
       const AZ_LETTERS = ['Todas', '#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
@@ -2405,16 +2405,24 @@
         hlsInstance = new window.Hls({
           enableWorker: true,
           lowLatencyMode: true,
-          manifestLoadingTimeOut: 4000,
+          liveSyncDurationCount: 1,
+          liveMaxLatencyDurationCount: 3,
+          maxBufferLength: 8,
+          maxMaxBufferLength: 14,
+          maxBufferSize: 30 * 1000 * 1000,
+          backBufferLength: 0,
+          startFragPrefetch: true,
+          testBandwidth: false,
+          manifestLoadingTimeOut: 3500,
           manifestLoadingMaxRetry: 0,
-          levelLoadingTimeOut: 4500,
+          levelLoadingTimeOut: 3500,
           levelLoadingMaxRetry: 0,
-          fragLoadingTimeOut: 6000,
+          fragLoadingTimeOut: 5000,
           fragLoadingMaxRetry: 1,
           manifestLoadPolicy: {
             default: {
-              maxTimeToFirstByteMs: 4000,
-              maxLoadTimeMs: 4000,
+              maxTimeToFirstByteMs: 3500,
+              maxLoadTimeMs: 3500,
               timeoutRetry: { maxNumRetry: 0, retryDelayMs: 0, maxRetryDelayMs: 0 },
               errorRetry: { maxNumRetry: 0, retryDelayMs: 0, maxRetryDelayMs: 0 }
             }
