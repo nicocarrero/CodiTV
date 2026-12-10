@@ -16,6 +16,7 @@ import {
   buildCatalogIndexes,
   formatCheckTable,
   getCatalogPath,
+  getSeedCatalogPath,
   getSourcesPath,
   ingestAllSources,
   isExtendedLiveTier,
@@ -32,6 +33,28 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 const SOURCES_PATH = getSourcesPath(__dirname);
 const CATALOG_PATH = getCatalogPath(__dirname);
+const SEED_CATALOG_PATH = getSeedCatalogPath(__dirname);
+
+export function obfuscateUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  if (url.startsWith('cdx:')) return url;
+  const b = Buffer.from(url, 'utf8');
+  const shifted = Buffer.from(b.map((x) => x ^ 0x5a));
+  return 'cdx:' + shifted.toString('base64url');
+}
+
+export function deobfuscateUrl(val) {
+  if (!val || typeof val !== 'string') return '';
+  if (!val.startsWith('cdx:')) return val;
+  try {
+    const b64 = val.slice(4);
+    const bin = Buffer.from(b64, 'base64url');
+    const bytes = Buffer.from(bin.map((x) => x ^ 0x5a));
+    return bytes.toString('utf8');
+  } catch {
+    return val;
+  }
+}
 
 const app = express();
 app.set('trust proxy', true);
@@ -201,15 +224,22 @@ async function runFullIngestAndCheck({ forceAll = false } = {}) {
 }
 
 async function initCatalog() {
-  const cached = await loadCatalogFile(CATALOG_PATH);
-  if (cached && cached.channels.length > 0) {
+  let cached = await loadCatalogFile(CATALOG_PATH);
+  if (!cached || !cached.channels || cached.channels.length === 0) {
+    console.log('[catalog] catalog.json no encontrado o sin canales, cargando seed-catalog.json de respaldo...');
+    cached = await loadCatalogFile(SEED_CATALOG_PATH);
+    if (cached && cached.channels && cached.channels.length > 0) {
+      saveCatalogFile(CATALOG_PATH, cached.channels).catch(() => {});
+    }
+  }
+  if (cached && cached.channels && cached.channels.length > 0) {
     channels = cached.channels;
     refreshIndexes();
     checkState.lastCheckAt = cached.updatedAt || null;
     const ageMs = cached.updatedAt ? Date.now() - Date.parse(cached.updatedAt) : Infinity;
     const summary = summarizeCatalog(channels, checkState);
     console.log(
-      `[catalog] Cargado catalog.json instantáneamente: ${summary.liveChannels}/${summary.totalChannels} canales con señal viva`
+      `[catalog] Cargado catálogo instantáneamente: ${summary.liveChannels}/${summary.totalChannels} canales con señal viva`
     );
     console.log(formatCheckTable(channels, { onlyPrincipales: true }));
     if (ageMs < FOUR_HOURS_MS) {
@@ -269,14 +299,22 @@ app.get('/api/channels', (req, res) => {
 
   const zappingIds = buildZappingLineup(channels).map((ch) => ch.id);
 
+  const maskedList = list.map((ch) => ({
+    ...ch,
+    sources: ch.sources.map((s) => ({
+      ...s,
+      url: obfuscateUrl(s.url)
+    }))
+  }));
+
   res.json({
-    total: list.length,
+    total: maskedList.length,
     categories,
     categoryCounts: Object.fromEntries(groupCounts),
     count247,
     zappingIds,
     checking: checkState.checking,
-    channels: list
+    channels: maskedList
   });
 });
 
@@ -379,7 +417,10 @@ app.options('/proxy', (_req, res) => {
 
 // GET /proxy?url=...
 app.get('/proxy', async (req, res) => {
-  const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
+  let rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
+  if (rawUrl.startsWith('cdx:')) {
+    rawUrl = deobfuscateUrl(rawUrl);
+  }
   const cid = typeof req.query.cid === 'string' ? req.query.cid : '';
   const sidParam = typeof req.query.sid === 'string' ? req.query.sid : '';
 

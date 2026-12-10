@@ -2291,18 +2291,37 @@
 
       const proxyRequiredHosts = new Set();
 
+      function deobfuscateUrl(val) {
+        if (!val || typeof val !== 'string') return '';
+        if (!val.startsWith('cdx:')) return val;
+        try {
+          const b64 = val.slice(4);
+          let std = b64.replace(/-/g, '+').replace(/_/g, '/');
+          while (std.length % 4) std += '=';
+          const bin = atob(std);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i) ^ 0x5a;
+          }
+          return new TextDecoder().decode(bytes);
+        } catch {
+          return val;
+        }
+      }
+
       function resolvePlaybackUrl(channel, source, forceProxy = false) {
+        const rawUrl = deobfuscateUrl(source.url);
         const isHttpsPage = window.location.protocol === 'https:';
-        const isHttpStream = /^http:\/\//i.test(source.url);
+        const isHttpStream = /^http:\/\//i.test(rawUrl);
         const needsCustomHeaders = Boolean(source.userAgent || source.referrer);
         let hostNeedsProxy = false;
         try {
-          hostNeedsProxy = proxyRequiredHosts.has(new URL(source.url).host);
+          hostNeedsProxy = proxyRequiredHosts.has(new URL(rawUrl).host);
         } catch {}
         if (forceProxy || hostNeedsProxy || (isHttpsPage && isHttpStream) || needsCustomHeaders) {
-          return `/proxy?cid=${encodeURIComponent(channel.id)}&url=${encodeURIComponent(source.url)}`;
+          return `/proxy?cid=${encodeURIComponent(channel.id)}&url=${encodeURIComponent(rawUrl)}`;
         }
-        return source.url;
+        return rawUrl;
       }
 
       function showToast(msg, autoClearMs = 0) {
@@ -2432,7 +2451,7 @@
                   resolvePlaybackUrl(state.currentChannel, src, false).startsWith('/proxy');
                 if (!currentUsedProxy && (!data.response || data.response.code === 0)) {
                   try {
-                    proxyRequiredHosts.add(new URL(src.url).host);
+                    proxyRequiredHosts.add(new URL(deobfuscateUrl(src.url)).host);
                   } catch {}
                   hlsInstance.loadSource(resolvePlaybackUrl(state.currentChannel, src, true));
                   return;
