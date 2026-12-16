@@ -19,21 +19,28 @@ const SOURCES_PATH = getSourcesPath(rootDir);
 const CATALOG_PATH = getCatalogPath(rootDir);
 
 const checkAllWorld = process.argv.includes('--all');
+const priorityOnly = process.argv.includes('--priority');
 
 async function main() {
   console.log('[CodiTV check] Cargando fuentes desde sources.json...');
   const sources = await loadSources(SOURCES_PATH);
   const channels = await ingestAllSources(sources);
 
-  console.log('[CodiTV check] Fase 1: Verificando ⭐ Principales, Grilla DirecTV y Argentina (concurrencia 15)...');
+  console.log('[CodiTV check] Fase 1: Verificando ⭐ Principales, Grilla DirecTV y Argentina (concurrencia 28)...');
   await runHealthCheckOnChannels(channels, {
     filterFn: checkAllWorld ? null : isPriorityChannel,
+    concurrency: 28,
+    timeoutMs: 4500,
+    staleDelayMs: 1200,
+    retries: 0,
     onProgress: ({ completed, total }) => {
-      console.log(`[CodiTV check] Fase 1: ${completed}/${total} señales`);
+      if (completed % 100 === 0 || completed === total) {
+        console.log(`[CodiTV check] Fase 1: ${completed}/${total} señales`);
+      }
     }
   });
 
-  if (!checkAllWorld) {
+  if (!checkAllWorld && !priorityOnly) {
     // Also verify up to 1200 LatAm / Spain / major international channels in fast mode
     const extCandidates = new Set(
       channels.filter((c) => isExtendedLiveTier(c)).slice(0, 1200).map((c) => c.id)
@@ -53,7 +60,11 @@ async function main() {
     });
   }
 
-  await saveCatalogFile(CATALOG_PATH, channels);
+  // Keep live channels plus up to 400 priority backups so catalog.json / seed-catalog.json stays fast & clean
+  const compacted = channels.filter(
+    (c) => c.sources.some((s) => s.status === 'ok' || s.status === 'stale') || isPriorityChannel(c)
+  );
+  await saveCatalogFile(CATALOG_PATH, compacted);
   const summary = summarizeCatalog(channels);
 
   console.log('\n=== CodiTV Health Check: ⭐ Principales ===');

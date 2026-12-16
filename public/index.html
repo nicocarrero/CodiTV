@@ -3,23 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>CodiTV — TV en vivo</title>
-  <meta name="description" content="Guía de TV en vivo con grilla DirecTV, principales de Argentina, zapping rápido y fallback automático." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='4' y1='6' x2='34' y2='34' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2338BDF8'/%3E%3Cstop offset='100%25' stop-color='%236366F1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='10' fill='%23090A0D'/%3E%3Cpath d='M29.2 10.6C24.4 6.5 16.5 6.8 11.6 11.8C6.6 16.8 6.6 23.2 11.6 28.2C16.5 33.2 24.4 33.5 29.2 29.4' fill='none' stroke='url(%23g)' stroke-width='4.4' stroke-linecap='round'/%3E%3Cpath d='M18.6 14.8L27.6 19.4Q28.6 20 27.6 20.6L18.6 25.2Q17.4 25.8 17.4 24.4V15.6Q17.4 14.2 18.6 14.8Z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <title>CodiTV — TV en vivo y Deportes</title>
+  <meta name="description" content="TV en vivo de Argentina, canales de cable, deportes y agenda de partidos en vivo." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='4' y1='4' x2='36' y2='36' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2338BDF8'/%3E%3Cstop offset='50%25' stop-color='%230EA5E9'/%3E%3Cstop offset='100%25' stop-color='%236366F1'/%3E%3C/linearGradient%3E%3ClinearGradient id='bg1' x1='2' y1='2' x2='38' y2='38' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%23131926'/%3E%3Cstop offset='100%25' stop-color='%23080A10'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='36' height='36' rx='11' fill='url(%23bg1)' stroke='url(%23g1)' stroke-width='2.2'/%3E%3Cpath d='M24.2 11.4A9.8 9.8 0 1 0 24.2 28.6' fill='none' stroke='url(%23g1)' stroke-width='3.8' stroke-linecap='round'/%3E%3Cpath d='M18.6 14.8L26.8 19.55Q27.6 20 26.8 20.45L18.6 25.2Q17.5 25.8 17.5 24.5V15.5Q17.5 14.2 18.6 14.8Z' fill='%23F8FAFC'/%3E%3Cpath d='M27.6 9.3A5.2 5.2 0 0 1 30.8 12.5' fill='none' stroke='%2338BDF8' stroke-width='1.9' stroke-linecap='round' opacity='0.95'/%3E%3Cpath d='M29.8 6.8A8 8 0 0 1 33.4 10.4' fill='none' stroke='%23818CF8' stroke-width='1.8' stroke-linecap='round' opacity='0.75'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://nuvia.jns.lol" crossorigin />
+  <link rel="preconnect" href="https://images.pluto.tv" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
   <style>
     :root {
       --bg: #090a0d;
       --surface: #111318;
       --surface-2: #171a21;
-      --surface-stage: #13161d;
+      --surface-stage: #151820;
       --surface-hover: #1d212b;
-      --topbar-bg: rgba(9, 10, 13, 0.86);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
+      --topbar-bg: rgba(9, 10, 13, 0.88);
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.17);
       --text: #f4f4f5;
       --text-secondary: #a1a1aa;
       --text-muted: #71717a;
@@ -27,24 +30,25 @@
       --accent-2: #6366f1;
       --accent-solid: #0ea5e9;
       --accent-ink: #04101a;
+      --live-coral: #f43f5e;
       --active-chip-bg: #f4f4f5;
       --active-chip-text: #09090b;
-      --stage-glow: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.065) 0%, transparent 72%);
-      --logo-shadow: drop-shadow(0 0 1px rgba(255, 255, 255, 0.28)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+      --stage-glow: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.055) 0%, transparent 72%);
+      --logo-shadow: drop-shadow(0 0 1px rgba(255, 255, 255, 0.24)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
       --font-display: 'Outfit', system-ui, sans-serif;
       --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-      --radius-stage: 10px;
+      --radius-card: 12px;
     }
 
     html[data-theme="light"] {
-      --bg: #fafafa;
+      --bg: #f7f7f8;
       --surface: #ffffff;
-      --surface-2: #f4f4f5;
-      --surface-stage: #f4f4f5;
-      --surface-hover: #e4e4e7;
-      --topbar-bg: rgba(250, 250, 250, 0.88);
-      --border: rgba(9, 9, 11, 0.08);
+      --surface-2: #f1f2f4;
+      --surface-stage: #eff0f3;
+      --surface-hover: #e5e7eb;
+      --topbar-bg: rgba(255, 255, 255, 0.9);
+      --border: rgba(9, 9, 11, 0.085);
       --border-strong: rgba(9, 9, 11, 0.18);
       --text: #09090b;
       --text-secondary: #52525b;
@@ -53,6 +57,7 @@
       --accent-2: #4f46e5;
       --accent-solid: #0284c7;
       --accent-ink: #ffffff;
+      --live-coral: #e11d48;
       --active-chip-bg: #09090b;
       --active-chip-text: #ffffff;
       --stage-glow: none;
@@ -71,7 +76,12 @@
       font-family: var(--font-body);
       -webkit-font-smoothing: antialiased;
       min-height: 100%;
+      overflow-anchor: none;
       transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    body {
+      overflow-x: clip;
     }
 
     button, input {
@@ -80,7 +90,6 @@
     }
 
     .tabular-nums {
-      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
 
@@ -96,61 +105,68 @@
     }
 
     .topbar-inner {
-      max-width: 1400px;
+      max-width: 1320px;
       margin: 0 auto;
       height: 58px;
       padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 18px;
     }
 
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
       min-width: 0;
     }
 
-    /* Custom CodiTV Sculpted Logo */
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       text-decoration: none;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .brand-mark {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
       flex-shrink: 0;
+      filter: drop-shadow(0 3px 12px rgba(56, 189, 248, 0.25));
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+
+    .brand:hover .brand-mark {
+      transform: scale(1.05);
+      filter: drop-shadow(0 4px 16px rgba(56, 189, 248, 0.38));
     }
 
     .brand-wordmark {
       font-family: var(--font-display);
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
       color: var(--text);
       line-height: 1;
       display: inline-flex;
       align-items: baseline;
-      gap: 1px;
+      gap: 2px;
     }
 
     .brand-wordmark span {
-      font-weight: 600;
+      font-size: 0.92rem;
+      font-weight: 800;
       letter-spacing: -0.01em;
       background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      line-height: 1;
     }
 
-    /* Primary Single-Row Nav */
     .primary-nav {
       display: flex;
       align-items: center;
@@ -164,11 +180,12 @@
     }
 
     .nav-tab {
+      position: relative;
       appearance: none;
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 7px;
-      padding: 6px 12px;
+      border-radius: 8px;
+      padding: 6px 11px;
       font-size: 0.84rem;
       font-weight: 500;
       color: var(--text-secondary);
@@ -192,9 +209,38 @@
 
     .nav-tab[aria-selected="true"] {
       color: var(--text);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.12) 0%, rgba(56, 189, 248, 0.04) 100%);
+      border-color: rgba(56, 189, 248, 0.3);
+      font-weight: 600;
+    }
+
+    html[data-theme="light"] .nav-tab[aria-selected="true"] {
       background: var(--surface-2);
       border-color: var(--border-strong);
+    }
+
+    .nav-tab[aria-selected="true"]::after {
+      content: '';
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    .nav-tab-zap {
+      color: var(--accent);
       font-weight: 600;
+      border-color: rgba(56, 189, 248, 0.24);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .nav-tab-zap:hover {
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
     }
 
     .nav-count {
@@ -206,38 +252,11 @@
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
-    .toggle-all-btn {
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
-    }
-
-    .toggle-all-btn:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-      background: var(--surface-2);
-    }
-
-    .toggle-all-btn[aria-pressed="true"] {
-      background: var(--active-chip-bg);
-      color: var(--active-chip-text);
-      border-color: transparent;
-      font-weight: 600;
-    }
-
-    .toggle-all-btn:focus-visible {
+    .theme-btn:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -262,19 +281,14 @@
       background: var(--surface-2);
     }
 
-    .theme-btn:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
     /* Main Container */
     .main-content {
-      max-width: 1400px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 28px 24px 64px;
+      padding: 26px 24px 64px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
 
     /* Editorial Page Header Row (Nuvia Style) */
@@ -282,7 +296,7 @@
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 20px;
+      gap: 18px;
       flex-wrap: wrap;
     }
 
@@ -295,16 +309,16 @@
     .page-title {
       margin: 0;
       font-family: var(--font-display);
-      font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.15;
+      font-size: 1.82rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
     }
 
     .page-subtitle {
       margin: 0;
       font-size: 0.84rem;
-      color: var(--text-muted);
+      color: var(--text-secondary);
     }
 
     .controls-row {
@@ -317,7 +331,7 @@
     /* Search Input */
     .search-wrap {
       position: relative;
-      width: 280px;
+      width: 295px;
       max-width: 100%;
     }
 
@@ -339,7 +353,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text);
       transition: border-color 140ms ease, box-shadow 140ms ease;
     }
@@ -400,7 +414,7 @@
       align-items: center;
     }
 
-    /* Categorías Dropdown (Nuvia style) */
+    /* Categorías Dropdown */
     .cat-dropdown {
       position: relative;
     }
@@ -498,32 +512,85 @@
       color: var(--text-muted);
     }
 
-    /* A–Z Filter Bar (matching Nuvia) */
+    /* Quick Category Strip */
+    .cat-quick-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .cat-quick-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-quick-btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      height: 30px;
+      padding: 0 11px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+    }
+
+    .cat-quick-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .cat-quick-btn[aria-pressed="true"] {
+      background: var(--active-chip-bg);
+      color: var(--active-chip-text);
+      border-color: transparent;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .cat-quick-btn:focus-visible,
+    .cat-section-btn:focus-visible,
+    .agenda-card:focus-visible,
+    .agenda-ch-btn:focus-visible,
+    .agenda-day-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* A–Z Filter Bar */
     .az-bar {
       display: flex;
       align-items: center;
       gap: 3px;
       flex-wrap: wrap;
-      padding-bottom: 14px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
     .az-btn {
       appearance: none;
       background: transparent;
-      border: none;
-      border-radius: 6px;
+      border: 1px solid transparent;
+      border-radius: 7px;
       min-width: 28px;
-      height: 28px;
+      height: 27px;
       padding: 0 8px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 500;
       color: var(--text-muted);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background-color 120ms ease, color 120ms ease;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
     }
 
     .az-btn:hover {
@@ -543,14 +610,126 @@
     }
 
     .az-btn.dimmed {
-      opacity: 0.35;
+      opacity: 0.34;
     }
 
-    /* Clean 6-Column Channel Grid */
+    /* 6-Column Channel Grid & 11-Category Sections */
     .channel-grid {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 18px 16px;
+      gap: 16px 14px;
+    }
+
+    .channel-grid.is-grouped {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .cat-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 240px;
+    }
+
+    .cat-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cat-section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .cat-section-title-wrap::before {
+      content: '';
+      width: 3.5px;
+      height: 16px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+
+    .cat-section-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-section-count {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      flex-shrink: 0;
+    }
+
+    .cat-section-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cat-section-btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      height: 28px;
+      padding: 0 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 130ms ease, border-color 130ms ease, background-color 130ms ease;
+    }
+
+    .cat-section-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .cat-section-btn.zap-btn {
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.28);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .cat-section-btn.zap-btn:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+    }
+
+    .cat-section-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 16px 14px;
     }
 
     .channel-card {
@@ -558,6 +737,32 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+      contain: layout style;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, box-shadow 180ms ease, background-color 160ms ease;
+    }
+
+    .channel-card:hover,
+    .channel-card:focus-within,
+    .channel-card.tile-active-focus {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.44);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    html[data-theme="light"] .channel-card:hover,
+    html[data-theme="light"] .channel-card:focus-within {
+      border-color: rgba(2, 132, 199, 0.44);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1);
+    }
+
+    .channel-card.tile-active-focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent), 0 14px 28px rgba(0, 0, 0, 0.28);
     }
 
     .channel-play-btn {
@@ -567,11 +772,11 @@
       padding: 0;
       margin: 0;
       width: 100%;
+      height: 100%;
       text-align: left;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 8px;
     }
 
     .channel-play-btn:focus-visible {
@@ -584,80 +789,72 @@
       aspect-ratio: 16 / 9;
       background-color: var(--surface-stage);
       background-image: var(--stage-glow);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-stage);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       overflow: hidden;
-      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+      transition: background-color 160ms ease;
     }
 
-    .channel-card:hover .channel-stage,
-    .channel-play-btn:focus-visible .channel-stage,
-    .channel-card.tile-active-focus .channel-stage {
-      transform: translateY(-2px);
-      border-color: var(--border-strong);
-      background: var(--surface-2);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
-    }
-
-    .channel-play-btn:focus-visible .channel-stage,
-    .channel-card.tile-active-focus .channel-stage {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent), 0 10px 24px rgba(0, 0, 0, 0.25);
+    .channel-card:hover .channel-stage {
+      background-color: var(--surface-hover);
     }
 
     .channel-stage img {
-      max-width: 66%;
-      max-height: 60%;
+      max-width: 72%;
+      max-height: 66%;
       width: auto;
       height: auto;
       object-fit: contain;
       filter: var(--logo-shadow);
-      transition: transform 180ms ease;
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .channel-card:hover .channel-stage img {
-      transform: scale(1.04);
+      transform: scale(1.06);
     }
 
     .channel-monogram {
       font-family: var(--font-display);
-      font-size: 1.25rem;
+      font-size: 1.05rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: var(--text-secondary);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
       user-select: none;
     }
 
-    /* Subtle hover play cue */
     .stage-play-cue {
       position: absolute;
       bottom: 8px;
       right: 8px;
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
       background: var(--active-chip-bg);
       color: var(--active-chip-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
       display: flex;
       align-items: center;
       justify-content: center;
       opacity: 0;
-      transform: scale(0.88);
-      transition: opacity 140ms ease, transform 140ms ease;
+      transform: scale(0.84);
+      transition: opacity 150ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
       pointer-events: none;
     }
 
     .channel-card:hover .stage-play-cue,
     .channel-play-btn:focus-visible .stage-play-cue {
-      opacity: 0.92;
+      opacity: 0.96;
       transform: scale(1);
     }
 
-    /* Clean Favorite Star on Hover or When Favorited */
     .fav-btn {
       position: absolute;
       top: 7px;
@@ -666,15 +863,22 @@
       width: 28px;
       height: 28px;
       border-radius: 7px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(9, 10, 13, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text-secondary);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       opacity: 0;
-      transition: opacity 130ms ease, color 130ms ease, background-color 130ms ease;
+      transition: opacity 130ms ease, color 130ms ease, background-color 130ms ease, border-color 130ms ease;
+    }
+
+    html[data-theme="light"] .fav-btn {
+      background: rgba(255, 255, 255, 0.8);
+      border-color: rgba(9, 9, 11, 0.08);
     }
 
     .channel-card:hover .fav-btn,
@@ -686,7 +890,7 @@
     .fav-btn:hover {
       color: var(--text);
       background: var(--surface);
-      border-color: var(--border);
+      border-color: var(--border-strong);
     }
 
     .fav-btn[aria-pressed="true"] {
@@ -699,13 +903,13 @@
       opacity: 1;
     }
 
-    /* Two clean lines below card stage */
     .channel-info {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      padding: 0 2px;
+      gap: 3px;
+      padding: 10px 12px 11px;
       min-width: 0;
+      flex: 1;
     }
 
     .channel-name {
@@ -739,14 +943,19 @@
       gap: 3px;
       flex-shrink: 0;
       font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
     }
 
     .load-more-wrap {
       display: flex;
       justify-content: center;
-      padding-top: 12px;
+      padding-top: 10px;
     }
 
     .btn-outline {
@@ -779,8 +988,8 @@
     }
 
     .skeleton-card {
-      aspect-ratio: 16 / 9;
-      border-radius: var(--radius-stage);
+      aspect-ratio: 16 / 12;
+      border-radius: var(--radius-card);
       background: var(--surface-stage);
       border: 1px solid var(--border);
       animation: pulse-soft 1.4s ease-in-out infinite;
@@ -814,16 +1023,25 @@
       margin: 0;
       font-size: 0.88rem;
       color: var(--text-muted);
-      max-width: 420px;
+      max-width: 440px;
     }
 
-    /* Minimalist Unobtrusive Fullscreen Player */
+    .empty-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    /* Fullscreen Television Player */
     .player-overlay {
       position: fixed;
       inset: 0;
       z-index: 100;
       background: #000000;
       display: none;
+      touch-action: pan-x;
     }
 
     .player-overlay.open {
@@ -831,6 +1049,8 @@
     }
 
     .player-video {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -841,6 +1061,7 @@
     .player-hud {
       position: absolute;
       inset: 0;
+      z-index: 12;
       pointer-events: none;
       display: flex;
       flex-direction: column;
@@ -852,19 +1073,19 @@
       opacity: 0;
     }
 
+    .player-hud.hud-hidden .player-hud-top,
+    .player-hud.hud-hidden .player-bottom-stack {
+      pointer-events: none;
+    }
+
     .player-hud-top {
       pointer-events: auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 16px 24px 24px;
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 100%);
-    }
-
-    .player-hud.hud-hidden .player-hud-top,
-    .player-hud.hud-hidden .player-dock-wrap {
-      pointer-events: none;
+      padding: max(14px, env(safe-area-inset-top)) 22px 26px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0) 100%);
     }
 
     .player-top-left {
@@ -875,11 +1096,11 @@
     }
 
     .player-back-btn {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(15, 17, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 17, 22, 0.72);
       backdrop-filter: blur(12px);
       color: #f4f4f5;
       display: inline-flex;
@@ -891,13 +1112,8 @@
     }
 
     .player-back-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(255, 255, 255, 0.3);
-    }
-
-    .player-back-btn:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.34);
     }
 
     .player-channel-meta {
@@ -907,10 +1123,22 @@
       min-width: 0;
     }
 
+    .player-number {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 6px;
+      padding: 3px 7px;
+      flex-shrink: 0;
+    }
+
     .player-logo-mini {
-      width: 30px;
-      height: 22px;
-      border-radius: 5px;
+      width: 34px;
+      height: 24px;
+      border-radius: 6px;
       background: rgba(255, 255, 255, 0.08);
       display: flex;
       align-items: center;
@@ -930,17 +1158,10 @@
       color: #f4f4f5;
     }
 
-    .player-number {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: #a1a1aa;
-      flex-shrink: 0;
-    }
-
     .player-title {
       margin: 0;
       font-family: var(--font-display);
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 600;
       color: #ffffff;
       white-space: nowrap;
@@ -950,7 +1171,7 @@
     }
 
     .player-meta-inline {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: #a1a1aa;
       white-space: nowrap;
       flex-shrink: 0;
@@ -967,8 +1188,8 @@
       width: 36px;
       height: 36px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(15, 17, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 17, 22, 0.72);
       backdrop-filter: blur(12px);
       color: #e4e4e7;
       display: inline-flex;
@@ -986,31 +1207,73 @@
       border-color: rgba(251, 191, 36, 0.45);
     }
 
-    .player-dock-wrap {
+    .hud-pill-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 17, 22, 0.74);
+      backdrop-filter: blur(12px);
+      color: #f4f4f5;
+      font-size: 0.79rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .hud-pill-btn:hover,
+    .hud-pill-btn[aria-expanded="true"] {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    /* Bottom Dock Stack */
+    .player-bottom-stack {
       pointer-events: auto;
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 28px 16px max(18px, env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.42) 55%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    /* Player Control Dock */
+    .player-dock-wrap {
+      position: relative;
+      display: flex;
       justify-content: center;
-      padding: 20px 16px 18px;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0) 100%);
+      max-width: 100%;
     }
 
     .player-dock {
-      height: 44px;
+      height: 46px;
       padding: 4px 8px;
       border-radius: 999px;
-      background: rgba(15, 17, 22, 0.78);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 17, 22, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       display: inline-flex;
       align-items: center;
       gap: 2px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: calc(100vw - 24px);
+    }
+
+    .player-dock::-webkit-scrollbar {
+      display: none;
     }
 
     .dock-btn {
-      height: 34px;
-      min-width: 34px;
+      height: 36px;
+      min-width: 36px;
       padding: 0 9px;
       border-radius: 999px;
       border: none;
@@ -1020,10 +1283,11 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
       transition: background-color 120ms ease, color 120ms ease;
     }
 
@@ -1033,8 +1297,13 @@
     }
 
     .dock-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
     }
 
     .dock-btn:focus-visible {
@@ -1045,26 +1314,151 @@
     .dock-divider {
       width: 1px;
       height: 18px;
-      background: rgba(255, 255, 255, 0.12);
-      margin: 0 4px;
+      background: rgba(255, 255, 255, 0.14);
+      margin: 0 3px;
+      flex-shrink: 0;
+    }
+
+    /* Upward Quality Popover Menu */
+    .quality-popover {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      right: 48px;
+      width: 224px;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(15, 17, 23, 0.96);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 28;
+    }
+
+    .quality-popover.open {
+      display: flex;
+    }
+
+    .quality-opt {
+      width: 100%;
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: left;
+      color: #e4e4e7;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+
+    .quality-opt:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .quality-opt[aria-checked="true"] {
+      background: rgba(56, 189, 248, 0.18);
+      color: #ffffff;
+    }
+
+    .quality-opt-title {
+      font-size: 0.81rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .quality-opt-desc {
+      font-size: 0.7rem;
+      color: #a1a1aa;
+    }
+
+    /* Sleek Non-blocking Signal Equalizer OSD (Bottom-Right, Clear of Logo/Title & Dock) */
+    .tv-osd-loading {
+      position: absolute;
+      bottom: 92px;
+      right: 22px;
+      background: linear-gradient(135deg, rgba(16, 20, 29, 0.92) 0%, rgba(10, 12, 17, 0.95) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 12px;
+      padding: 9px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);
+    }
+
+    .tv-osd-loading.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tv-osd-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+    }
+
+    .tv-osd-bars span {
+      width: 3px;
+      border-radius: 2px;
+      background: var(--accent);
+      animation: eq-bounce 900ms ease-in-out infinite;
+    }
+
+    .tv-osd-bars span:nth-child(2) {
+      animation-delay: 180ms;
+      background: #818cf8;
+    }
+
+    .tv-osd-bars span:nth-child(3) {
+      animation-delay: 360ms;
+    }
+
+    @keyframes eq-bounce {
+      0%, 100% { height: 4px; opacity: 0.55; }
+      50% { height: 14px; opacity: 1; }
+    }
+
+    .tv-osd-text {
+      font-family: var(--font-display);
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: #f4f4f5;
+      letter-spacing: 0.01em;
     }
 
     .player-toast {
       position: absolute;
-      top: 64px;
+      top: 66px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 12;
-      background: rgba(15, 17, 22, 0.88);
+      z-index: 16;
+      background: rgba(15, 17, 22, 0.9);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.38);
       color: #f4f4f5;
-      padding: 8px 16px;
+      padding: 7px 15px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 500;
       display: none;
       white-space: nowrap;
+      pointer-events: none;
     }
 
     .player-toast.visible {
@@ -1077,10 +1471,10 @@
       top: 50%;
       transform: translate(-50%, -50%);
       z-index: 15;
-      width: min(90vw, 400px);
+      width: min(90vw, 410px);
       padding: 26px 24px;
       border-radius: 14px;
-      background: rgba(17, 19, 24, 0.94);
+      background: rgba(17, 19, 24, 0.95);
       backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       text-align: center;
@@ -1121,43 +1515,8 @@
 
     .player-error-actions .btn-outline {
       background: transparent;
-      border-color: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.24);
       color: #f4f4f5;
-    }
-
-    /* Zapping Nav Accent & Slide-out Zapping Guide Drawer */
-    .nav-tab-zap {
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .nav-tab-zap:hover {
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.1);
-    }
-
-    .hud-pill-btn {
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(15, 17, 22, 0.72);
-      backdrop-filter: blur(12px);
-      color: #f4f4f5;
-      font-size: 0.78rem;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 140ms ease, border-color 140ms ease;
-    }
-
-    .hud-pill-btn:hover,
-    .hud-pill-btn[aria-expanded="true"] {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(255, 255, 255, 0.32);
     }
 
     .hud-dial-osd {
@@ -1167,7 +1526,7 @@
       z-index: 16;
       padding: 8px 16px;
       border-radius: 10px;
-      background: rgba(9, 10, 13, 0.88);
+      background: rgba(9, 10, 13, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #ffffff;
       font-family: var(--font-mono);
@@ -1182,17 +1541,116 @@
       display: block;
     }
 
+    /* Zapping Channel OSD Banner */
+    .zap-banner-osd {
+      position: absolute;
+      left: 22px;
+      bottom: 84px;
+      z-index: 22;
+      max-width: min(440px, calc(100vw - 44px));
+      background: rgba(12, 15, 22, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #f4f4f5;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.52);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .zap-banner-osd.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .zap-banner-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 8px;
+      padding: 5px 8px;
+      flex-shrink: 0;
+    }
+
+    .zap-banner-logo {
+      width: 44px;
+      height: 30px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 5px;
+      flex-shrink: 0;
+    }
+
+    .zap-banner-logo img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .zap-banner-logo .channel-monogram {
+      font-size: 0.7rem;
+      padding: 2px 5px;
+      color: #f4f4f5;
+    }
+
+    .zap-banner-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .zap-banner-name {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .zap-banner-sub {
+      font-size: 0.75rem;
+      color: #a1a1aa;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .zap-banner-next {
+      font-size: 0.71rem;
+      color: #7dd3fc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Slide-out Guía Drawer */
     .zapping-drawer {
       position: absolute;
       top: 0;
       right: 0;
       bottom: 0;
-      z-index: 18;
-      width: min(370px, 92vw);
-      background: rgba(11, 13, 18, 0.94);
+      z-index: 26;
+      width: min(390px, 94vw);
+      background: rgba(11, 13, 18, 0.96);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 1px solid rgba(255, 255, 255, 0.13);
       display: flex;
       flex-direction: column;
       transform: translateX(100%);
@@ -1206,7 +1664,7 @@
     }
 
     .zapping-drawer-header {
-      padding: 16px 16px 12px;
+      padding: 14px 16px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1223,7 +1681,7 @@
     }
 
     .zapping-drawer-sub {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: #a1a1aa;
       font-family: var(--font-mono);
     }
@@ -1232,11 +1690,15 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 10px 14px;
+      padding: 8px 14px 10px;
       overflow-x: auto;
       scrollbar-width: none;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       flex-shrink: 0;
+    }
+
+    .zapping-cats.hidden {
+      display: none;
     }
 
     .zapping-cats::-webkit-scrollbar {
@@ -1275,7 +1737,7 @@
       padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
     .zapping-item {
@@ -1305,7 +1767,7 @@
 
     .zapping-item-num {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: #71717a;
       width: 28px;
       flex-shrink: 0;
@@ -1344,7 +1806,7 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 2px;
     }
 
     .zapping-item-name {
@@ -1366,13 +1828,15 @@
 
     /* Responsive Breakpoints */
     @media (max-width: 1260px) {
-      .channel-grid {
+      .channel-grid:not(.is-grouped),
+      .cat-section-grid {
         grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 1024px) {
-      .channel-grid {
+      .channel-grid:not(.is-grouped),
+      .cat-section-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
@@ -1380,9 +1844,9 @@
     @media (max-width: 780px) {
       .topbar-inner {
         height: auto;
-        padding: 10px 16px;
+        padding: 10px 14px;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
       }
 
       .topbar-left {
@@ -1405,8 +1869,8 @@
       }
 
       .main-content {
-        padding: 20px 16px 48px;
-        gap: 16px;
+        padding: 18px 14px 48px;
+        gap: 14px;
       }
 
       .controls-row {
@@ -1418,34 +1882,340 @@
         width: auto;
       }
 
-      .channel-grid {
+      .channel-grid:not(.is-grouped),
+      .cat-section-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px 12px;
+        gap: 12px 10px;
       }
     }
 
     @media (max-width: 520px) {
       .primary-nav {
-        gap: 3px;
+        gap: 2px;
       }
 
       .nav-tab {
-        padding: 5px 7px;
-        font-size: 0.76rem;
+        padding: 5px 8px;
+        font-size: 0.77rem;
         gap: 4px;
       }
 
-      .channel-grid {
+      .channel-grid:not(.is-grouped),
+      .cat-section-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px 10px;
+        gap: 12px 10px;
+      }
+
+      .zap-banner-osd {
+        left: 12px;
+        bottom: 76px;
+        max-width: calc(100vw - 24px);
       }
 
       .player-hud-top {
-        padding: 12px 14px 18px;
+        padding: max(10px, env(safe-area-inset-top)) 12px 16px;
       }
 
-      .player-meta-inline {
+      .player-meta-inline,
+      .dock-label-desktop {
         display: none;
+      }
+
+      .hud-pill-btn {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 0.75rem;
+      }
+
+      .player-dock {
+        height: 42px;
+        padding: 3px 6px;
+        gap: 1px;
+      }
+
+      .dock-btn {
+        height: 34px;
+        min-width: 31px;
+        padding: 0 6px;
+        font-size: 0.72rem;
+        gap: 4px;
+      }
+
+      .dock-btn svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .tv-osd-loading {
+        bottom: 84px;
+        right: 12px;
+      }
+    }
+
+    /* Live Sports Agenda / Calendar View */
+    .nav-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--live-coral);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .agenda-view {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .agenda-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .agenda-day-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .agenda-day-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      height: 30px;
+      padding: 0 14px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .agenda-day-btn:hover {
+      color: var(--text);
+    }
+
+    .agenda-day-btn[aria-selected="true"] {
+      background: var(--active-chip-bg);
+      color: var(--active-chip-text);
+    }
+
+    .agenda-sport-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .agenda-sport-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .agenda-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .agenda-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      transition: border-color 150ms ease, transform 170ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 170ms ease;
+    }
+
+    .agenda-card:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.24);
+    }
+
+    .agenda-card.is-live {
+      border-color: rgba(244, 63, 94, 0.42);
+      box-shadow: inset 0 1px 0 rgba(244, 63, 94, 0.14);
+    }
+
+    .agenda-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .agenda-comp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .agenda-comp img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .agenda-comp span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .agenda-time-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .agenda-time-status.live {
+      color: var(--live-coral);
+    }
+
+    .agenda-matchup {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      min-height: 46px;
+    }
+
+    .agenda-team {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .agenda-team.away {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .agenda-team img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .agenda-team-name {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .agenda-score-box {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .agenda-event-title {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+    }
+
+    .agenda-channels {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .agenda-ch-btn {
+      appearance: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 130ms ease, background-color 130ms ease, color 130ms ease;
+    }
+
+    .agenda-ch-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .agenda-ch-btn.is-primary {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.38);
+      color: var(--accent);
+    }
+
+    /* Multi-Server Popover */
+    .signal-popover {
+      right: 96px;
+      width: 248px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 1120px) {
+      .agenda-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .agenda-grid {
+        grid-template-columns: 1fr;
+      }
+      .signal-popover {
+        right: 12px;
       }
     }
 
@@ -1464,28 +2234,42 @@
         <a href="/" class="brand" aria-label="CodiTV Inicio">
           <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
-              <linearGradient id="codiMarkGrad" x1="6" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+              <linearGradient id="codiMarkGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#38BDF8" />
-                <stop offset="55%" stop-color="#0EA5E9" />
+                <stop offset="50%" stop-color="#0EA5E9" />
                 <stop offset="100%" stop-color="#6366F1" />
               </linearGradient>
-              <linearGradient id="codiInnerGrad" x1="12" y1="14" x2="18" y2="26" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#7DD3FC" />
-                <stop offset="100%" stop-color="#818CF8" />
+              <linearGradient id="codiTileBg" x1="2" y1="2" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#131926" />
+                <stop offset="100%" stop-color="#080A10" />
               </linearGradient>
             </defs>
-            <path d="M29.2 10.6C24.4 6.5 16.5 6.8 11.6 11.8C6.6 16.8 6.6 23.2 11.6 28.2C16.5 33.2 24.4 33.5 29.2 29.4" stroke="url(#codiMarkGrad)" stroke-width="4.4" stroke-linecap="round" />
-            <path d="M14.5 14.5C12.2 17.5 12.2 22.5 14.5 25.5" stroke="url(#codiInnerGrad)" stroke-width="2.4" stroke-linecap="round" opacity="0.72" />
-            <path d="M18.6 14.8L27.6 19.4Q28.6 20 27.6 20.6L18.6 25.2Q17.4 25.8 17.4 24.4V15.6Q17.4 14.2 18.6 14.8Z" fill="url(#codiMarkGrad)" />
+            <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#codiTileBg)" stroke="url(#codiMarkGrad)" stroke-width="2.2" />
+            <path d="M24.2 11.4A9.8 9.8 0 1 0 24.2 28.6" stroke="url(#codiMarkGrad)" stroke-width="3.8" stroke-linecap="round" />
+            <path d="M18.6 14.8L26.8 19.55Q27.6 20 26.8 20.45L18.6 25.2Q17.5 25.8 17.5 24.5V15.5Q17.5 14.2 18.6 14.8Z" fill="#F8FAFC" />
+            <path d="M27.6 9.3A5.2 5.2 0 0 1 30.8 12.5" stroke="#38BDF8" stroke-width="1.9" stroke-linecap="round" opacity="0.95" />
+            <path d="M29.8 6.8A8 8 0 0 1 33.4 10.4" stroke="#818CF8" stroke-width="1.8" stroke-linecap="round" opacity="0.75" />
           </svg>
-          <span class="brand-wordmark">codi<span>TV</span></span>
+          <span class="brand-wordmark">Codi<span>TV</span></span>
         </a>
 
         <nav id="primaryNav" class="primary-nav" role="tablist" aria-label="Vistas principales">
-          <button type="button" class="nav-tab" role="tab" data-view="canales" aria-selected="true">Canales</button>
+          <button type="button" class="nav-tab" role="tab" data-view="canales" aria-selected="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+            Canales
+          </button>
           <button type="button" class="nav-tab" role="tab" data-view="principales" aria-selected="false">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             Principales
+          </button>
+          <button type="button" class="nav-tab" role="tab" data-view="agenda" aria-selected="false">
+            <span class="nav-live-dot" aria-hidden="true"></span>
+            Partidos en vivo
+            <span id="agendaLiveCount" class="nav-count tabular-nums"></span>
+          </button>
+          <button type="button" class="nav-tab" role="tab" data-view="247" aria-selected="false">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            24/7
           </button>
           <button id="zappingNavBtn" type="button" class="nav-tab nav-tab-zap" aria-label="Entrar al modo Zapping de TV en vivo">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -1499,9 +2283,6 @@
       </div>
 
       <div class="topbar-right">
-        <button id="toggleAllBtn" type="button" class="toggle-all-btn" aria-pressed="false">
-          Ver todos
-        </button>
         <button id="themeToggleBtn" type="button" class="theme-btn" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
           <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"></circle>
@@ -1519,7 +2300,7 @@
     <div class="page-header">
       <div class="page-title-block">
         <h1 id="pageTitle" class="page-title">TV en vivo</h1>
-        <p id="channelCount" class="page-subtitle tabular-nums">Cargando guía de canales…</p>
+        <p id="channelCount" class="page-subtitle tabular-nums">Cargando grilla de canales…</p>
       </div>
 
       <div class="controls-row">
@@ -1533,7 +2314,7 @@
             class="search-input"
             type="search"
             aria-label="Buscar canal"
-            placeholder="Buscar canal o nro (ej. 13)…"
+            placeholder="Buscar canal o nro…"
             autocomplete="off"
           />
           <span class="search-kbd" aria-hidden="true">/</span>
@@ -1542,6 +2323,7 @@
 
         <div class="cat-dropdown" id="catDropdown">
           <button id="catTrigger" type="button" class="cat-trigger" aria-haspopup="true" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
             <span id="catTriggerLabel">Categorías</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
@@ -1550,6 +2332,7 @@
       </div>
     </div>
 
+    <div id="catQuickBar" class="cat-quick-bar" aria-label="Categorías rápidas"></div>
     <div id="azBar" class="az-bar" aria-label="Filtrar por inicial"></div>
 
     <div id="channelGrid" class="channel-grid" data-testid="channel-grid">
@@ -1570,16 +2353,32 @@
     <div id="loadMoreWrap" class="load-more-wrap" style="display:none;">
       <button id="loadMoreBtn" type="button" class="btn-outline">Cargar más canales</button>
     </div>
+
+    <section id="agendaView" class="agenda-view" style="display:none;" aria-label="Agenda deportiva y partidos en vivo">
+      <div class="agenda-toolbar">
+        <div class="agenda-day-tabs" role="tablist" aria-label="Día de la agenda">
+          <button type="button" class="agenda-day-btn" data-day="today" role="tab" aria-selected="true">Hoy</button>
+          <button type="button" class="agenda-day-btn" data-day="tomorrow" role="tab" aria-selected="false">Mañana</button>
+        </div>
+        <div id="agendaSportBar" class="agenda-sport-bar" aria-label="Filtrar por deporte"></div>
+      </div>
+      <div id="agendaGrid" class="agenda-grid"></div>
+    </section>
   </main>
 
-  <!-- Minimalist Fullscreen Player -->
+  <!-- Fullscreen Television Player -->
   <section id="playerOverlay" class="player-overlay" role="dialog" aria-modal="true" aria-label="Reproductor de TV">
     <video id="videoEl" class="player-video" playsinline autoplay preload="auto"></video>
+
+    <div id="playerSpinner" class="tv-osd-loading visible" aria-live="polite">
+      <div class="tv-osd-bars" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div id="spinnerLabel" class="tv-osd-text">Sintonizando…</div>
+    </div>
 
     <div id="playerToast" class="player-toast" role="status" aria-live="assertive"></div>
 
     <div id="playerErrorBox" class="player-error-box">
-      <h2>Señal caída</h2>
+      <h2>Señal sin respuesta</h2>
       <p id="playerErrorDesc">Ninguna de las señales disponibles respondió para este canal.</p>
       <div class="player-error-actions">
         <button id="retryChannelBtn" type="button" class="btn-solid">Reintentar</button>
@@ -1594,15 +2393,15 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
           </button>
           <div class="player-channel-meta">
-            <div id="hudLogoBox" class="player-logo-mini"></div>
             <span id="hudNumber" class="player-number tabular-nums">001</span>
+            <div id="hudLogoBox" class="player-logo-mini"></div>
             <h1 id="hudTitle" class="player-title">Canal</h1>
             <span id="hudSubtitle" class="player-meta-inline">· En vivo</span>
           </div>
         </div>
 
         <div class="player-top-right">
-          <button id="hudGuideBtn" type="button" class="hud-pill-btn" aria-expanded="false" aria-controls="zappingDrawer" aria-label="Abrir guía de zapping">
+          <button id="hudGuideBtn" type="button" class="hud-pill-btn" aria-expanded="false" aria-controls="zappingDrawer" aria-label="Abrir guía de canales">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
             <span>Guía</span>
           </button>
@@ -1612,53 +2411,85 @@
         </div>
       </div>
 
-      <div class="player-dock-wrap">
-        <div class="player-dock">
-          <button id="hudPrevBtn" type="button" class="dock-btn" aria-label="Canal anterior">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
-          </button>
-          <button id="hudPlayPauseBtn" type="button" class="dock-btn" aria-label="Pausar o reanudar">
-            <svg id="playPauseIcon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-          </button>
-          <button id="hudNextBtn" type="button" class="dock-btn" aria-label="Canal siguiente">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-          </button>
+      <div class="player-bottom-stack">
+        <div class="player-dock-wrap">
+          <div id="qualityPopover" class="quality-popover" role="menu" aria-label="Calidad de video">
+            <button type="button" class="quality-opt" data-quality="auto" role="menuitemradio" aria-checked="true">
+              <span class="quality-opt-title"><span>Automática</span><span class="tabular-nums">AUTO</span></span>
+              <span class="quality-opt-desc">Empieza veloz y se adapta a tu internet</span>
+            </button>
+            <button type="button" class="quality-opt" data-quality="low" role="menuitemradio" aria-checked="false">
+              <span class="quality-opt-title"><span>Ahorro / Baja</span><span class="tabular-nums">360p</span></span>
+              <span class="quality-opt-desc">Ideal para internet lento o datos móviles</span>
+            </button>
+            <button type="button" class="quality-opt" data-quality="high" role="menuitemradio" aria-checked="false">
+              <span class="quality-opt-title"><span>Alta definición</span><span class="tabular-nums">HD</span></span>
+              <span class="quality-opt-desc">Prioriza la mayor resolución disponible</span>
+            </button>
+          </div>
 
-          <div class="dock-divider" aria-hidden="true"></div>
+          <div id="signalPopover" class="quality-popover signal-popover" role="menu" aria-label="Servidores disponibles"></div>
 
-          <button id="hudMuteBtn" type="button" class="dock-btn" aria-label="Silenciar o activar audio">
-            <svg id="muteIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          </button>
+          <div class="player-dock">
+            <button id="hudLastBtn" type="button" class="dock-btn" aria-label="Volver al canal anterior visto" title="Último canal (L)" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+              <span class="dock-label-desktop">Último</span>
+            </button>
+            <button id="hudPrevBtn" type="button" class="dock-btn" aria-label="Canal anterior" title="Canal anterior (▲)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+              <span class="dock-label-desktop">CH−</span>
+            </button>
+            <button id="hudPlayPauseBtn" type="button" class="dock-btn" aria-label="Pausar o reanudar">
+              <svg id="playPauseIcon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            </button>
+            <button id="hudNextBtn" type="button" class="dock-btn" aria-label="Canal siguiente" title="Canal siguiente (▼)">
+              <span class="dock-label-desktop">CH+</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            </button>
 
-          <button id="hudSignalBtn" type="button" class="dock-btn dock-signal-btn" aria-label="Cambiar señal">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12a10 10 0 0 1 20 0"/><path d="M6 12a6 6 0 0 1 12 0"/><circle cx="12" cy="12" r="2"/></svg>
-            <span id="hudSignalLabel">Señal 1/1</span>
-          </button>
+            <div class="dock-divider" aria-hidden="true"></div>
 
-          <button id="hudShuffleBtn" type="button" class="dock-btn" aria-label="Canal aleatorio" title="Canal aleatorio">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-          </button>
+            <button id="hudMuteBtn" type="button" class="dock-btn" aria-label="Silenciar o activar audio">
+              <svg id="muteIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
 
-          <button id="hudFullscreenBtn" type="button" class="dock-btn" aria-label="Pantalla completa">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-          </button>
+            <button id="hudQualityBtn" type="button" class="dock-btn" aria-haspopup="true" aria-expanded="false" aria-label="Calidad de video">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              <span id="hudQualityLabel">Auto</span>
+            </button>
+
+            <button id="hudSignalBtn" type="button" class="dock-btn" aria-haspopup="true" aria-expanded="false" aria-label="Cambiar servidor o señal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12a10 10 0 0 1 20 0"/><path d="M6 12a6 6 0 0 1 12 0"/><circle cx="12" cy="12" r="2"/></svg>
+              <span><span class="dock-label-desktop">Servidor </span><span id="hudSignalLabel">1/1</span></span>
+            </button>
+
+            <button id="hudShuffleBtn" type="button" class="dock-btn" aria-label="Canal aleatorio" title="Canal aleatorio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            </button>
+
+            <button id="hudFullscreenBtn" type="button" class="dock-btn" aria-label="Pantalla completa">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
     <div id="hudDialOsd" class="hud-dial-osd" aria-live="polite"></div>
+    <div id="zapBannerOsd" class="zap-banner-osd" aria-live="polite"></div>
 
-    <aside id="zappingDrawer" class="zapping-drawer" aria-label="Guía de zapping" aria-hidden="true">
+    <aside id="zappingDrawer" class="zapping-drawer" aria-label="Guía de TV" aria-hidden="true">
       <div class="zapping-drawer-header">
         <div>
-          <h2 id="zappingDrawerTitle" class="zapping-drawer-title">Guía Zapping</h2>
+          <h2 id="zappingDrawerTitle" class="zapping-drawer-title">Guía de TV</h2>
           <span id="zappingDrawerSub" class="zapping-drawer-sub">0 canales</span>
         </div>
-        <button id="zappingDrawerClose" type="button" class="icon-circle-btn" aria-label="Cerrar guía de zapping">
+        <button id="zappingDrawerClose" type="button" class="icon-circle-btn" aria-label="Cerrar guía de TV">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <div id="zappingCats" class="zapping-cats" aria-label="Filtrar guía zapping"></div>
+
+      <div id="zappingCats" class="zapping-cats" aria-label="Filtrar canales en guía"></div>
       <div id="zappingList" class="zapping-list"></div>
     </aside>
   </section>
@@ -1666,10 +2497,16 @@
   <script>
     (function () {
       const FAVORITES_KEY = 'coditv_favorites';
-      const STICKY_SOURCES_KEY = 'coditv_sticky_sources';
+      const STICKY_SOURCES_KEY = 'coditv_sticky_sources_v2';
       const THEME_KEY = 'coditv_theme';
-      const WATCHDOG_MS = 5500;
-      const HUD_HIDE_MS = 3500;
+      const QUALITY_KEY = 'coditv_quality';
+      const CATALOG_CACHE_KEY = 'coditv_catalog_cache_v2';
+      const HLS_CDN_URL = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+      const SHAKA_CDN_URL = 'https://cdn.jsdelivr.net/npm/shaka-player@4.12.6/dist/shaka-player.compiled.min.js';
+      const DEAD_TIMEOUT_MS = 5200;
+      const GEO_TIMEOUT_MS = 2400;
+      const SLOW_START_MAX_MS = 14500;
+      const HUD_HIDE_MS = 3800;
       const PAGE_BATCH_SIZE = 72;
       const AZ_LETTERS = ['Todas', '#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
 
@@ -1679,44 +2516,65 @@
         categoryCounts: {},
         count247: 0,
         zappingIds: [],
-        activeView: 'canales', // 'canales' | 'principales' | 'favoritos'
+        activeView: 'canales', // 'canales' | 'principales' | 'agenda' | '247' | 'favoritos'
         activeCategory: 'Todas',
         activeLetter: 'Todas',
         searchQuery: '',
-        includeAll: false,
         checking: false,
         theme: 'dark',
+        qualityMode: 'auto', // 'auto' | 'low' | 'high'
+        activeQualityHeight: null,
+        runtimeSlowNet: false,
+        stallCount: 0,
         favorites: new Set(),
         stickySources: {},
         filteredChannels: [],
         visibleLimit: PAGE_BATCH_SIZE,
+        agendaDay: 'today',
+        agendaSport: 'Todos',
+        agendaData: { today: null, tomorrow: null },
+        agendaLoading: false,
+        agendaError: '',
+        epgById: {},
         playerOpen: false,
         zappingMode: false,
         zappingQueue: [],
         zappingDrawerOpen: false,
         zappingDrawerCategory: 'Todas',
         currentChannel: null,
+        previousChannel: null,
         orderedSources: [],
         currentSourceIndex: 0,
         lastFocusedChannelId: null,
-        recoveryTriedForCurrentSource: false,
+        manifestProxyRetried: false,
+        segProxyRetried: false,
+        mediaRecoveryTried: false,
         userPaused: false
       };
 
       let hlsInstance = null;
+      let shakaInstance = null;
+      let shakaPolyfilled = false;
+      let activePlaybackEngine = null; // 'hls' | 'dash'
+      let activeFocusCard = null;
       let watchdogTimer = null;
       let hudHideTimer = null;
       let pollTimer = null;
       let dialTimer = null;
       let dialBuffer = '';
       let toastTimer = null;
+      let zapBannerTimer = null;
+      let qualityPopoverOpen = false;
+      let signalPopoverOpen = false;
       let playbackRunId = 0;
+      let activeRunManifestSeen = false;
+      let activeRunStartedAt = 0;
 
       // DOM elements
       const primaryNav = document.getElementById('primaryNav');
       const zappingNavBtn = document.getElementById('zappingNavBtn');
+      const agendaLiveCount = document.getElementById('agendaLiveCount');
       const favNavCount = document.getElementById('favNavCount');
-      const toggleAllBtn = document.getElementById('toggleAllBtn');
       const themeToggleBtn = document.getElementById('themeToggleBtn');
       const themeIcon = document.getElementById('themeIcon');
 
@@ -1728,14 +2586,21 @@
       const catTrigger = document.getElementById('catTrigger');
       const catTriggerLabel = document.getElementById('catTriggerLabel');
       const catMenu = document.getElementById('catMenu');
+      const catQuickBar = document.getElementById('catQuickBar');
       const azBar = document.getElementById('azBar');
       const channelGrid = document.getElementById('channelGrid');
       const loadMoreWrap = document.getElementById('loadMoreWrap');
       const loadMoreBtn = document.getElementById('loadMoreBtn');
 
+      const agendaView = document.getElementById('agendaView');
+      const agendaSportBar = document.getElementById('agendaSportBar');
+      const agendaGrid = document.getElementById('agendaGrid');
+
       const playerOverlay = document.getElementById('playerOverlay');
       const videoEl = document.getElementById('videoEl');
       const playerHud = document.getElementById('playerHud');
+      const playerSpinner = document.getElementById('playerSpinner');
+      const spinnerLabel = document.getElementById('spinnerLabel');
       const playerToast = document.getElementById('playerToast');
       const playerErrorBox = document.getElementById('playerErrorBox');
       const playerErrorDesc = document.getElementById('playerErrorDesc');
@@ -1747,19 +2612,27 @@
       const hudTitle = document.getElementById('hudTitle');
       const hudSubtitle = document.getElementById('hudSubtitle');
       const hudGuideBtn = document.getElementById('hudGuideBtn');
-      const hudSignalBtn = document.getElementById('hudSignalBtn');
-      const hudSignalLabel = document.getElementById('hudSignalLabel');
-      const hudShuffleBtn = document.getElementById('hudShuffleBtn');
       const hudFavBtn = document.getElementById('hudFavBtn');
       const hudCloseBtn = document.getElementById('hudCloseBtn');
+
+      const hudLastBtn = document.getElementById('hudLastBtn');
       const hudPrevBtn = document.getElementById('hudPrevBtn');
       const hudPlayPauseBtn = document.getElementById('hudPlayPauseBtn');
       const playPauseIcon = document.getElementById('playPauseIcon');
       const hudNextBtn = document.getElementById('hudNextBtn');
       const hudMuteBtn = document.getElementById('hudMuteBtn');
       const muteIcon = document.getElementById('muteIcon');
+      const hudQualityBtn = document.getElementById('hudQualityBtn');
+      const hudQualityLabel = document.getElementById('hudQualityLabel');
+      const qualityPopover = document.getElementById('qualityPopover');
+      const hudSignalBtn = document.getElementById('hudSignalBtn');
+      const hudSignalLabel = document.getElementById('hudSignalLabel');
+      const signalPopover = document.getElementById('signalPopover');
+      const hudShuffleBtn = document.getElementById('hudShuffleBtn');
       const hudFullscreenBtn = document.getElementById('hudFullscreenBtn');
       const hudDialOsd = document.getElementById('hudDialOsd');
+      const zapBannerOsd = document.getElementById('zapBannerOsd');
+
       const zappingDrawer = document.getElementById('zappingDrawer');
       const zappingDrawerTitle = document.getElementById('zappingDrawerTitle');
       const zappingDrawerSub = document.getElementById('zappingDrawerSub');
@@ -1777,9 +2650,7 @@
           themeIcon.innerHTML =
             '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>';
         }
-        try {
-          localStorage.setItem(THEME_KEY, state.theme);
-        } catch {}
+        try { localStorage.setItem(THEME_KEY, state.theme); } catch {}
       }
 
       function loadLocalStorage() {
@@ -1796,28 +2667,161 @@
           state.stickySources = {};
         }
         try {
-          const savedTheme = localStorage.getItem(THEME_KEY);
-          if (savedTheme === 'light' || savedTheme === 'dark') {
-            applyTheme(savedTheme);
-          } else {
-            applyTheme('dark');
+          const qSaved = localStorage.getItem(QUALITY_KEY);
+          if (qSaved === 'auto' || qSaved === 'low' || qSaved === 'high') {
+            state.qualityMode = qSaved;
           }
+        } catch {}
+        try {
+          const savedTheme = localStorage.getItem(THEME_KEY);
+          applyTheme(savedTheme === 'light' ? 'light' : 'dark');
         } catch {
           applyTheme('dark');
         }
+        updateQualityUi();
       }
 
       function saveFavorites() {
-        try {
-          localStorage.setItem(FAVORITES_KEY, JSON.stringify(Array.from(state.favorites)));
-        } catch {}
+        try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(Array.from(state.favorites))); } catch {}
       }
 
       function saveStickySource(channelId, url) {
         state.stickySources[channelId] = url;
-        try {
-          localStorage.setItem(STICKY_SOURCES_KEY, JSON.stringify(state.stickySources));
-        } catch {}
+        try { localStorage.setItem(STICKY_SOURCES_KEY, JSON.stringify(state.stickySources)); } catch {}
+      }
+
+      function isSlowNetworkDetected() {
+        if (state.runtimeSlowNet) return true;
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (!conn) return false;
+        if (conn.saveData) return true;
+        const eff = String(conn.effectiveType || '').toLowerCase();
+        if (eff === 'slow-2g' || eff === '2g' || eff === '3g') return true;
+        if (typeof conn.downlink === 'number' && conn.downlink > 0 && conn.downlink < 2.5) return true;
+        return false;
+      }
+
+      function getSmartAutoCapLevel(levels, maxHeight = 480, maxBitrate = 1100000) {
+        if (!Array.isArray(levels) || levels.length <= 1) return -1;
+        let bestIdx = -1;
+        let bestMetric = -1;
+        for (let i = 0; i < levels.length; i++) {
+          const h = Number(levels[i]?.height || 0);
+          const br = Number(levels[i]?.bitrate || 0);
+          const fitsHeight = h > 0 ? h <= maxHeight : br > 0 && br <= maxBitrate;
+          if (fitsHeight) {
+            const metric = h > 0 ? h : br;
+            if (metric >= bestMetric) {
+              bestMetric = metric;
+              bestIdx = i;
+            }
+          }
+        }
+        if (bestIdx >= 0) return bestIdx;
+        // Fallback: pick lowest bitrate level index
+        let lowestIdx = 0;
+        let lowestBr = Number(levels[0]?.bitrate || Infinity);
+        for (let i = 1; i < levels.length; i++) {
+          const br = Number(levels[i]?.bitrate || Infinity);
+          if (br < lowestBr) {
+            lowestBr = br;
+            lowestIdx = i;
+          }
+        }
+        return lowestIdx;
+      }
+
+      function getQualityProfile() {
+        const slowNet = isSlowNetworkDetected();
+        if (state.qualityMode === 'low') {
+          return {
+            startLevel: 0,
+            autoLevelCapping: 0,
+            abrEwmaDefaultEstimate: 240000,
+            maxBufferLength: 18
+          };
+        }
+        if (state.qualityMode === 'high') {
+          return {
+            startLevel: -1,
+            autoLevelCapping: -1,
+            abrEwmaDefaultEstimate: 3500000,
+            maxBufferLength: 26
+          };
+        }
+        // 'auto' starts at lower bitrate for instant first frame, then adapts smoothly up/down
+        return {
+          startLevel: 0,
+          autoLevelCapping: slowNet ? 1 : -1,
+          abrEwmaDefaultEstimate: slowNet ? 280000 : 520000,
+          maxBufferLength: slowNet ? 14 : 16
+        };
+      }
+
+      function updateQualityUi() {
+        const modeText =
+          state.qualityMode === 'low' ? 'Baja' : state.qualityMode === 'high' ? 'Alta' : 'Auto';
+        hudQualityLabel.textContent = state.activeQualityHeight
+          ? `${state.qualityMode === 'auto' ? 'Auto · ' : ''}${state.activeQualityHeight}p`
+          : modeText;
+
+        qualityPopover.querySelectorAll('.quality-opt').forEach((opt) => {
+          opt.setAttribute('aria-checked', String(opt.dataset.quality === state.qualityMode));
+        });
+      }
+
+      function getShakaAbrConfig() {
+        const slowNet = isSlowNetworkDetected();
+        return {
+          enabled: true,
+          defaultBandwidthEstimate:
+            state.qualityMode === 'high' ? 3000000 : state.qualityMode === 'low' || slowNet ? 280000 : 480000,
+          switchInterval: 3,
+          bandwidthDowngradeTarget: 0.85,
+          bandwidthUpgradeTarget: 0.72,
+          restrictions:
+            state.qualityMode === 'low'
+              ? { minHeight: 0, maxHeight: 480 }
+              : state.qualityMode === 'high'
+                ? { minHeight: 720, maxHeight: Infinity }
+                : slowNet
+                  ? { minHeight: 0, maxHeight: 540 }
+                  : { minHeight: 0, maxHeight: Infinity }
+        };
+      }
+
+      function setQualityMode(mode) {
+        if (!['auto', 'low', 'high'].includes(mode)) return;
+        state.qualityMode = mode;
+        if (mode === 'high') {
+          state.runtimeSlowNet = false;
+          state.stallCount = 0;
+        }
+        try { localStorage.setItem(QUALITY_KEY, mode); } catch {}
+
+        if (hlsInstance) {
+          const levels = hlsInstance.levels || [];
+          if (mode === 'low') {
+            const capIdx = getSmartAutoCapLevel(levels, 480, 950000);
+            hlsInstance.autoLevelCapping = capIdx >= 0 ? capIdx : 0;
+            hlsInstance.nextLevel = capIdx >= 0 ? capIdx : 0;
+          } else if (mode === 'high') {
+            hlsInstance.autoLevelCapping = -1;
+            hlsInstance.nextLevel = levels.length > 0 ? levels.length - 1 : -1;
+          } else {
+            hlsInstance.autoLevelCapping = isSlowNetworkDetected()
+              ? getSmartAutoCapLevel(levels, 540, 1300000)
+              : -1;
+            hlsInstance.currentLevel = -1;
+          }
+        }
+        if (shakaInstance) {
+          shakaInstance.configure({ abr: getShakaAbrConfig() });
+        }
+        updateQualityUi();
+        const label =
+          mode === 'low' ? 'Calidad baja (ahorro de internet)' : mode === 'high' ? 'Calidad alta HD' : 'Calidad automática adaptativa';
+        showToast(label, 2200);
       }
 
       function normalizeText(str) {
@@ -1847,9 +2851,7 @@
         const norm = normalizeText(ch.name);
         if (!norm) return false;
         const first = norm[0].toUpperCase();
-        if (letter === '#') {
-          return !/[A-Z]/.test(first);
-        }
+        if (letter === '#') return !/[A-Z]/.test(first);
         return first === letter;
       }
 
@@ -1857,6 +2859,26 @@
         const words = String(name || 'TV').trim().split(/\s+/);
         if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
         return String(name || 'TV').slice(0, 3).toUpperCase();
+      }
+
+      function getChannelEpg(ch) {
+        if (!ch || !state.epgById) return null;
+        for (const src of ch.sources || []) {
+          const raw = deobfuscateUrl(src.url);
+          const m = raw.match(/^\/api\/pluto-stream\/([a-f0-9]{20,28})/i);
+          if (m && state.epgById[m[1]]) return state.epgById[m[1]];
+        }
+        const rawTvg = String(ch.tvgId || '').trim();
+        const candidates = [
+          rawTvg,
+          rawTvg.toLowerCase(),
+          ch.id,
+          String(ch.id || '').replace(/^pluto-/i, '')
+        ];
+        for (const key of candidates) {
+          if (key && state.epgById[key]) return state.epgById[key];
+        }
+        return null;
       }
 
       function createLogoContent(logoUrl, channelName) {
@@ -1870,11 +2892,12 @@
           img.src = logoUrl;
           img.alt = channelName;
           img.loading = 'lazy';
+          img.decoding = 'async';
           img.referrerPolicy = 'no-referrer';
           monogram.style.display = 'none';
           img.addEventListener('error', () => {
             img.style.display = 'none';
-            monogram.style.display = 'block';
+            monogram.style.display = 'inline-block';
           });
           frag.appendChild(img);
         }
@@ -1892,13 +2915,23 @@
         playBtn.type = 'button';
         playBtn.className = 'channel-play-btn';
         playBtn.setAttribute('aria-label', `Ver ${ch.name}`);
+        playBtn.addEventListener('pointerdown', () => {
+          const ordered = buildOrderedSources(ch);
+          const firstRaw = deobfuscateUrl(ordered[0]?.url);
+          if (firstRaw.startsWith('/api/nuvia-stream/')) {
+            fetchNuviaStreamInfo(firstRaw).catch(() => {});
+          }
+        }, { passive: true });
         playBtn.addEventListener('click', () => {
           state.zappingMode = false;
           openChannel(ch, idx);
         });
         playBtn.addEventListener('focus', () => {
           state.lastFocusedChannelId = ch.id;
-          document.querySelectorAll('.tile-active-focus').forEach((el) => el.classList.remove('tile-active-focus'));
+          if (activeFocusCard && activeFocusCard !== card) {
+            activeFocusCard.classList.remove('tile-active-focus');
+          }
+          activeFocusCard = card;
           card.classList.add('tile-active-focus');
         });
         playBtn.addEventListener('blur', () => {
@@ -1922,30 +2955,41 @@
         nameEl.className = 'channel-name';
         nameEl.textContent = ch.name;
 
-        const liveCount = ch.sources.filter((s) => s.status === 'ok' || s.status === 'stale').length;
+        const liveCount = ch.sources.filter(
+          (s) =>
+            s.status === 'ok' ||
+            s.status === 'stale' ||
+            (s.status === 'geo' && isDirectHttpsClientSource(s))
+        ).length;
         const totalCount = ch.sources.length;
-        const baseGroup = ch.group === '⭐ Principales' ? 'Principal' : (ch.group || 'General');
-        const displayGroup = ch.is247 && baseGroup !== 'Principal' ? `24/7 · ${baseGroup}` : baseGroup;
-        const leftMeta = ch.quality ? `${displayGroup} · ${ch.quality}` : displayGroup;
+        const baseGroup = ch.group || 'General';
+        const epg = getChannelEpg(ch);
+        const displayGroup = epg?.current
+          ? epg.current
+          : ch.is247
+            ? `24/7 · ${baseGroup}`
+            : baseGroup;
 
         const subRow = document.createElement('div');
         subRow.className = 'channel-subrow';
 
         const catSpan = document.createElement('span');
         catSpan.className = 'channel-cat';
-        catSpan.textContent = leftMeta;
+        catSpan.textContent = displayGroup;
+        if (epg?.current) catSpan.title = `Ahora: ${epg.current}${epg.next ? ` · Después: ${epg.next}` : ''}`;
 
         const sigSpan = document.createElement('span');
         sigSpan.className = 'channel-signals';
-        sigSpan.title = liveCount > 0 ? `${liveCount} de ${totalCount} señales activas` : `${totalCount} señales`;
+        sigSpan.title = liveCount > 0 ? `${liveCount} señales listas` : `${totalCount} señales`;
         sigSpan.innerHTML =
-          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12a10 10 0 0 1 20 0"/><path d="M6 12a6 6 0 0 1 12 0"/><circle cx="12" cy="12" r="2"/></svg>' +
+          '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>' +
           `<span>${liveCount > 0 ? liveCount : totalCount}</span>`;
 
         subRow.appendChild(catSpan);
         subRow.appendChild(sigSpan);
         info.appendChild(nameEl);
         info.appendChild(subRow);
+
         playBtn.appendChild(stage);
         playBtn.appendChild(info);
 
@@ -1975,6 +3019,9 @@
         if (state.activeView === 'principales') {
           return state.allChannels.filter((c) => c.isPrincipal);
         }
+        if (state.activeView === '247') {
+          return state.allChannels.filter((c) => Boolean(c.is247));
+        }
         if (state.activeView === 'favoritos') {
           return state.allChannels.filter((c) => state.favorites.has(c.id));
         }
@@ -1989,7 +3036,23 @@
         favNavCount.textContent = state.favorites.size > 0 ? String(state.favorites.size) : '';
       }
 
-      function renderCategoryDropdown() {
+      function scrollPageToTop() {
+        const reset = () => {
+          try { window.scrollTo(0, 0); } catch {}
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+          if (document.scrollingElement) {
+            document.scrollingElement.scrollTop = 0;
+          }
+          const mainEl = document.querySelector('.main-content');
+          if (mainEl && mainEl.scrollTop) mainEl.scrollTop = 0;
+        };
+        reset();
+        requestAnimationFrame(reset);
+        setTimeout(reset, 30);
+      }
+
+      function renderCategoryControls() {
         const base = getViewBaseChannels();
         const counts = new Map();
         let count247InBase = 0;
@@ -2015,6 +3078,7 @@
         catTriggerLabel.textContent =
           state.activeCategory === 'Todas' ? 'Categorías' : state.activeCategory;
 
+        // Dropdown menu
         catMenu.innerHTML = '';
 
         const allOpt = document.createElement('button');
@@ -2027,10 +3091,11 @@
           state.activeCategory = 'Todas';
           closeCatMenu();
           applyFilters();
+          scrollPageToTop();
         });
         catMenu.appendChild(allOpt);
 
-        if (count247InBase > 0) {
+        if (count247InBase > 0 && state.activeView !== '247') {
           const opt247 = document.createElement('button');
           opt247.type = 'button';
           opt247.className = 'cat-option';
@@ -2041,6 +3106,7 @@
             state.activeCategory = '24/7';
             closeCatMenu();
             applyFilters();
+            scrollPageToTop();
           });
           catMenu.appendChild(opt247);
         }
@@ -2062,8 +3128,34 @@
             state.activeCategory = cat;
             closeCatMenu();
             applyFilters();
+            scrollPageToTop();
           });
           catMenu.appendChild(opt);
+        }
+
+        // Quick horizontal category chips
+        catQuickBar.innerHTML = '';
+        const makeQuickBtn = (key, label) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'cat-quick-btn';
+          b.textContent = label;
+          b.setAttribute('aria-pressed', String(state.activeCategory === key));
+          b.addEventListener('click', () => {
+            state.activeCategory = key;
+            applyFilters();
+            scrollPageToTop();
+          });
+          catQuickBar.appendChild(b);
+        };
+
+        makeQuickBtn('Todas', 'Todos');
+        for (const cat of orderedCats) {
+          const shortLabel = cat === '⭐ Principales' ? 'Principales' : cat;
+          makeQuickBtn(cat, shortLabel);
+        }
+        if (count247InBase > 0 && state.activeView !== '247') {
+          makeQuickBtn('24/7', '24/7');
         }
       }
 
@@ -2089,6 +3181,7 @@
           btn.addEventListener('click', () => {
             state.activeLetter = letter;
             applyFilters();
+            scrollPageToTop();
           });
           azBar.appendChild(btn);
         }
@@ -2097,7 +3190,31 @@
       function applyFilters() {
         state.visibleLimit = PAGE_BATCH_SIZE;
         renderNav();
-        renderCategoryDropdown();
+
+        if (state.activeView === 'agenda') {
+          searchInput.placeholder = 'Buscar equipo, torneo o canal…';
+          catDropdown.style.display = 'none';
+          catQuickBar.style.display = 'none';
+          azBar.style.display = 'none';
+          channelGrid.style.display = 'none';
+          loadMoreWrap.style.display = 'none';
+          agendaView.style.display = 'flex';
+          if (!state.agendaData[state.agendaDay] && !state.agendaLoading) {
+            fetchAgenda(state.agendaDay);
+          } else {
+            renderAgendaView();
+          }
+          return;
+        }
+
+        searchInput.placeholder = 'Buscar canal o nro…';
+        catDropdown.style.display = '';
+        catQuickBar.style.display = '';
+        azBar.style.display = '';
+        channelGrid.style.display = '';
+        agendaView.style.display = 'none';
+
+        renderCategoryControls();
 
         let list = getViewBaseChannels();
 
@@ -2128,24 +3245,33 @@
           pageTitle.textContent = `Resultados para "${state.searchQuery.trim()}"`;
         } else if (state.activeView === 'principales') {
           pageTitle.textContent = 'Principales de Argentina';
+        } else if (state.activeView === '247') {
+          pageTitle.textContent = 'Canales 24/7';
         } else if (state.activeView === 'favoritos') {
           pageTitle.textContent = 'Tus favoritos';
         } else {
           pageTitle.textContent = 'TV en vivo';
         }
 
-        const catNote = state.activeCategory !== 'Todas' ? ` · ${state.activeCategory}` : '';
+        const catNote = state.activeCategory !== 'Todas'
+          ? ` · ${state.activeCategory === '⭐ Principales' ? 'Principales' : state.activeCategory}`
+          : '';
         const letterNote = state.activeLetter !== 'Todas' ? ` · Inicial "${state.activeLetter}"` : '';
-        const note247 =
-          state.activeView === 'canales' && state.activeCategory === 'Todas' && !state.searchQuery.trim() && state.count247 > 0
-            ? ` · ${state.count247} canales 24/7`
-            : '';
 
-        channelCountEl.textContent = `${total} ${total === 1 ? 'canal disponible' : 'canales disponibles'}${note247}${catNote}${letterNote}`;
+        channelCountEl.textContent = `${total} ${total === 1 ? 'canal disponible' : 'canales disponibles'}${catNote}${letterNote}`;
 
+        const useGroupedSections =
+          total > 0 &&
+          state.activeView === 'canales' &&
+          state.activeCategory === 'Todas' &&
+          state.activeLetter === 'Todas' &&
+          !state.searchQuery.trim();
+
+        channelGrid.classList.toggle('is-grouped', useGroupedSections);
         channelGrid.innerHTML = '';
 
         if (total === 0) {
+          channelGrid.classList.remove('is-grouped');
           loadMoreWrap.style.display = 'none';
           if (state.checking && state.allChannels.length === 0) {
             for (let i = 0; i < 12; i++) {
@@ -2160,43 +3286,145 @@
           empty.className = 'empty-state';
           const h2 = document.createElement('h2');
           const p = document.createElement('p');
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'btn-solid';
+          const actions = document.createElement('div');
+          actions.className = 'empty-actions';
 
           if (state.searchQuery.trim()) {
-            h2.textContent = 'Sin coincidencias';
+            h2.textContent = 'Sin coincidencias en esta grilla';
             p.textContent = `No encontramos canales para "${state.searchQuery.trim()}".`;
-            btn.textContent = 'Limpiar búsqueda';
-            btn.addEventListener('click', () => {
+
+            if (state.activeCategory !== 'Todas' || state.activeLetter !== 'Todas' || state.activeView !== 'canales') {
+              const btnReset = document.createElement('button');
+              btnReset.type = 'button';
+              btnReset.className = 'btn-solid';
+              btnReset.textContent = 'Buscar en todos los canales';
+              btnReset.addEventListener('click', () => {
+                state.activeView = 'canales';
+                state.activeCategory = 'Todas';
+                state.activeLetter = 'Todas';
+                applyFilters();
+                scrollPageToTop();
+              });
+              actions.appendChild(btnReset);
+            }
+
+            const btnClear = document.createElement('button');
+            btnClear.type = 'button';
+            btnClear.className = 'btn-outline';
+            btnClear.textContent = 'Limpiar búsqueda';
+            btnClear.addEventListener('click', () => {
               state.searchQuery = '';
               searchInput.value = '';
               searchClearBtn.classList.remove('visible');
               applyFilters();
+              scrollPageToTop();
             });
+            actions.appendChild(btnClear);
           } else if (state.activeView === 'favoritos') {
             h2.textContent = 'Todavía no tenés favoritos';
             p.textContent = 'Tocá la estrella en cualquier canal o presioná F para guardarlo acá.';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-solid';
             btn.textContent = 'Explorar canales';
             btn.addEventListener('click', () => {
               state.activeView = 'canales';
               applyFilters();
+              scrollPageToTop();
             });
+            actions.appendChild(btn);
           } else {
             h2.textContent = 'Sin canales en este filtro';
-            p.textContent = 'Probá cambiar la letra, la categoría o activar "Ver todos".';
+            p.textContent = 'Probá cambiar la letra, la categoría o volver a todos los canales.';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-solid';
             btn.textContent = 'Restablecer filtros';
             btn.addEventListener('click', () => {
               state.activeCategory = 'Todas';
               state.activeLetter = 'Todas';
               applyFilters();
+              scrollPageToTop();
             });
+            actions.appendChild(btn);
           }
 
           empty.appendChild(h2);
           empty.appendChild(p);
-          empty.appendChild(btn);
+          empty.appendChild(actions);
           channelGrid.appendChild(empty);
+          return;
+        }
+
+        if (useGroupedSections) {
+          const buckets = new Map();
+          for (const cat of state.categories) {
+            buckets.set(cat, []);
+          }
+          for (const ch of state.filteredChannels) {
+            const g = ch.group || 'Otros';
+            if (!buckets.has(g)) buckets.set(g, []);
+            buckets.get(g).push(ch);
+          }
+
+          const frag = document.createDocumentFragment();
+          let globalIdx = 0;
+          for (const [catName, chList] of buckets.entries()) {
+            if (!chList || chList.length === 0) continue;
+            const sec = document.createElement('section');
+            sec.className = 'cat-section';
+            sec.setAttribute('aria-label', catName);
+
+            const hdr = document.createElement('div');
+            hdr.className = 'cat-section-header';
+
+            const titleWrap = document.createElement('div');
+            titleWrap.className = 'cat-section-title-wrap';
+            const h2 = document.createElement('h2');
+            h2.className = 'cat-section-title';
+            h2.textContent = catName;
+            const cnt = document.createElement('span');
+            cnt.className = 'cat-section-count tabular-nums';
+            cnt.textContent = `${chList.length}`;
+            titleWrap.appendChild(h2);
+            titleWrap.appendChild(cnt);
+
+            const actWrap = document.createElement('div');
+            actWrap.className = 'cat-section-actions';
+
+            const zapCatBtn = document.createElement('button');
+            zapCatBtn.type = 'button';
+            zapCatBtn.className = 'cat-section-btn zap-btn';
+            zapCatBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Zapear</span>';
+            zapCatBtn.addEventListener('click', () => startZapping(catName));
+
+            const verBtn = document.createElement('button');
+            verBtn.type = 'button';
+            verBtn.className = 'cat-section-btn';
+            verBtn.textContent = 'Ver solo esta →';
+            verBtn.addEventListener('click', () => {
+              state.activeCategory = catName;
+              applyFilters();
+              scrollPageToTop();
+            });
+
+            actWrap.appendChild(zapCatBtn);
+            actWrap.appendChild(verBtn);
+            hdr.appendChild(titleWrap);
+            hdr.appendChild(actWrap);
+
+            const secGrid = document.createElement('div');
+            secGrid.className = 'cat-section-grid';
+            for (const ch of chList) {
+              secGrid.appendChild(createChannelCard(ch, globalIdx++));
+            }
+
+            sec.appendChild(hdr);
+            sec.appendChild(secGrid);
+            frag.appendChild(sec);
+          }
+          channelGrid.appendChild(frag);
+          loadMoreWrap.style.display = 'none';
           return;
         }
 
@@ -2225,6 +3453,68 @@
         catTrigger.setAttribute('aria-expanded', 'false');
       }
 
+      function closeQualityPopover() {
+        qualityPopoverOpen = false;
+        qualityPopover.classList.remove('open');
+        hudQualityBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      function closeSignalPopover() {
+        signalPopoverOpen = false;
+        signalPopover.classList.remove('open');
+        hudSignalBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      function renderSignalPopover() {
+        signalPopover.innerHTML = '';
+        if (!state.orderedSources.length) return;
+        state.orderedSources.forEach((src, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quality-opt';
+          btn.setAttribute('role', 'menuitemradio');
+          const active = idx === state.currentSourceIndex;
+          btn.setAttribute('aria-checked', String(active));
+
+          const serverTitle = src.server || `Servidor ${idx + 1}`;
+          const rightTag = src.quality || (src.status === 'ok' ? 'HD' : src.status === 'geo' ? 'AR' : 'ALT');
+
+          const titleRow = document.createElement('span');
+          titleRow.className = 'quality-opt-title';
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = serverTitle;
+          const badgeSpan = document.createElement('span');
+          badgeSpan.className = 'tabular-nums';
+          badgeSpan.textContent = active ? `✓ ${rightTag}` : rightTag;
+          titleRow.appendChild(nameSpan);
+          titleRow.appendChild(badgeSpan);
+
+          const desc = document.createElement('span');
+          desc.className = 'quality-opt-desc';
+          const rawUrl = deobfuscateUrl(src.url);
+          if (rawUrl.startsWith('/api/pluto-stream/')) {
+            desc.textContent = src.latency ? `Pluto TV Live · ${src.latency} ms` : 'Pluto TV Live';
+          } else if (rawUrl.startsWith('/api/nuvia-stream/')) {
+            desc.textContent = src.latency ? `Señal directa · ${src.latency} ms` : 'Señal directa multipunto';
+          } else {
+            desc.textContent = src.latency ? `Señal HLS · ${src.latency} ms` : 'Señal HLS';
+          }
+
+          btn.appendChild(titleRow);
+          btn.appendChild(desc);
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeSignalPopover();
+            if (idx !== state.currentSourceIndex) {
+              showToast(`Cambiando a ${serverTitle}…`);
+              startSourceAt(idx);
+            }
+            wakeHud();
+          });
+          signalPopover.appendChild(btn);
+        });
+      }
+
       catTrigger.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpen = catMenu.classList.toggle('open');
@@ -2235,14 +3525,40 @@
         if (!catDropdown.contains(e.target)) {
           closeCatMenu();
         }
+        if (qualityPopoverOpen && !qualityPopover.contains(e.target) && !hudQualityBtn.contains(e.target)) {
+          closeQualityPopover();
+        }
+        if (signalPopoverOpen && !signalPopover.contains(e.target) && !hudSignalBtn.contains(e.target)) {
+          closeSignalPopover();
+        }
       });
 
       primaryNav.querySelectorAll('.nav-tab[data-view]').forEach((tab) => {
         tab.addEventListener('click', () => {
+          scrollPageToTop();
           state.activeView = tab.dataset.view;
           state.activeCategory = 'Todas';
           state.activeLetter = 'Todas';
           applyFilters();
+          scrollPageToTop();
+        });
+      });
+
+      agendaView.querySelectorAll('.agenda-day-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const day = btn.dataset.day === 'tomorrow' ? 'tomorrow' : 'today';
+          if (state.agendaDay === day) return;
+          state.agendaDay = day;
+          state.agendaSport = 'Todos';
+          agendaView.querySelectorAll('.agenda-day-btn').forEach((b) => {
+            b.setAttribute('aria-selected', String(b.dataset.day === day));
+          });
+          if (!state.agendaData[day]) {
+            fetchAgenda(day);
+          } else {
+            renderAgendaView();
+          }
+          scrollPageToTop();
         });
       });
 
@@ -2276,20 +3592,42 @@
         }
       }
 
+      function isDirectHttpsClientSource(src) {
+        const raw = deobfuscateUrl(src?.url);
+        return (
+          (/^https:\/\//i.test(raw) || raw.startsWith('/api/nuvia-stream/') || raw.startsWith('/api/pluto-stream/')) &&
+          !src?.userAgent &&
+          !src?.referrer
+        );
+      }
+
       function buildOrderedSources(channel) {
-        const list = [...(channel.sources || [])];
+        const all = (channel.sources || []).filter((s) => !/^yt(live)?:\/\//i.test(deobfuscateUrl(s?.url)));
+        const okOnly = all.filter((s) => s.status === 'ok');
+        const nonDead = all.filter((s) => s.status !== 'dead' && s.status !== 'timeout');
+        const list = okOnly.length > 0 ? [...okOnly] : nonDead.length > 0 ? [...nonDead] : [...all];
+        const tier = (s) => {
+          if (s.status === 'ok') return isDirectHttpsClientSource(s) ? 0 : 1;
+          if (s.status === 'stale') return isDirectHttpsClientSource(s) ? 2 : 3;
+          if (s.status === 'geo' && isDirectHttpsClientSource(s)) return 4;
+          if (s.status === 'unknown') return 5;
+          return 6;
+        };
+        list.sort((a, b) => tier(a) - tier(b));
+
         const stickyUrl = state.stickySources[channel.id];
         if (stickyUrl) {
-          const idx = list.findIndex((s) => s.url === stickyUrl);
-          if (idx > 0) {
+          const idx = list.findIndex((s) => s.url === stickyUrl && s.status !== 'dead');
+          if (idx > 0 && tier(list[idx]) <= 1) {
             const [preferred] = list.splice(idx, 1);
             list.unshift(preferred);
           }
         }
-        return list;
+        return list.slice(0, 3);
       }
 
-      const proxyRequiredHosts = new Set();
+      const proxyRequiredUrls = new Set();
+      const segmentProxyUrls = new Set();
 
       function deobfuscateUrl(val) {
         if (!val || typeof val !== 'string') return '';
@@ -2309,17 +3647,25 @@
         }
       }
 
-      function resolvePlaybackUrl(channel, source, forceProxy = false) {
+      function resolvePlaybackUrl(channel, source, forceProxy = false, forceSegProxy = false) {
         const rawUrl = deobfuscateUrl(source.url);
+        if (rawUrl.startsWith('/api/pluto-stream/')) {
+          return rawUrl;
+        }
+        // Geo-restricted direct HTTPS streams should only be attempted directly from user browser
+        if (source.status === 'geo' && /^https:\/\//i.test(rawUrl) && !source.userAgent && !source.referrer) {
+          return rawUrl;
+        }
         const isHttpsPage = window.location.protocol === 'https:';
         const isHttpStream = /^http:\/\//i.test(rawUrl);
         const needsCustomHeaders = Boolean(source.userAgent || source.referrer);
-        let hostNeedsProxy = false;
-        try {
-          hostNeedsProxy = proxyRequiredHosts.has(new URL(rawUrl).host);
-        } catch {}
-        if (forceProxy || hostNeedsProxy || (isHttpsPage && isHttpStream) || needsCustomHeaders) {
-          return `/proxy?cid=${encodeURIComponent(channel.id)}&url=${encodeURIComponent(rawUrl)}`;
+        const urlNeedsProxy = proxyRequiredUrls.has(rawUrl);
+        const knownNoCorsManifest = /pluto\.tv|jmp2\.uk\/plu-/i.test(rawUrl);
+        const knownNoCorsSegs = /live-01-02-eltrece\.vodgc\.net|livetrx\d*\.vodgc\.net|prepublish\.f\.qaotic\.net|MachineSystems\/archived_m3u8\/main\/america_hls\.m3u8|ca\.centaurychile\.com/i.test(rawUrl);
+        const needsSegProxy = forceSegProxy || knownNoCorsSegs || segmentProxyUrls.has(rawUrl);
+        if (forceProxy || needsSegProxy || urlNeedsProxy || knownNoCorsManifest || (isHttpsPage && isHttpStream) || needsCustomHeaders) {
+          const segFlag = needsSegProxy ? '1' : '0';
+          return `/proxy?seg=${segFlag}&cid=${encodeURIComponent(channel.id)}&url=${encodeURIComponent(rawUrl)}`;
         }
         return rawUrl;
       }
@@ -2346,12 +3692,26 @@
         }
       }
 
+      function scheduleSmartWatchdog(runId, delayMs, phase) {
+        clearWatchdog();
+        watchdogTimer = setTimeout(() => {
+          if (runId !== playbackRunId || !state.playerOpen) return;
+          if (phase === 'dead-check' && activeRunManifestSeen) {
+            // Stream is alive and actively buffering/parsing — wait patiently
+            return;
+          }
+          advanceToNextSource(phase === 'dead-check' ? 'señal sin respuesta' : 'tiempo de espera agotado');
+        }, delayMs);
+      }
+
       function wakeHud() {
         playerHud.classList.remove('hud-hidden');
         if (hudHideTimer) clearTimeout(hudHideTimer);
         if (
           state.playerOpen &&
           !state.zappingDrawerOpen &&
+          !qualityPopoverOpen &&
+          !signalPopoverOpen &&
           !playerErrorBox.classList.contains('visible') &&
           !state.userPaused
         ) {
@@ -2359,6 +3719,8 @@
             if (
               state.playerOpen &&
               !state.zappingDrawerOpen &&
+              !qualityPopoverOpen &&
+              !signalPopoverOpen &&
               !state.userPaused &&
               !playerErrorBox.classList.contains('visible')
             ) {
@@ -2379,7 +3741,7 @@
       function updateHudSignalLabel() {
         const total = state.orderedSources.length;
         const curr = Math.min(state.currentSourceIndex + 1, total);
-        hudSignalLabel.textContent = `Señal ${curr}/${total}`;
+        hudSignalLabel.textContent = `${curr}/${total}`;
       }
 
       function updatePlayPauseIcon() {
@@ -2398,81 +3760,198 @@
         }
       }
 
+      function markSignalActiveAndExtendWait(labelText) {
+        if (!state.playerOpen || activeRunManifestSeen) return;
+        activeRunManifestSeen = true;
+        if (spinnerLabel && labelText) {
+          spinnerLabel.textContent = labelText;
+        }
+        const elapsed = Date.now() - activeRunStartedAt;
+        const remaining = Math.max(4500, SLOW_START_MAX_MS - elapsed);
+        scheduleSmartWatchdog(playbackRunId, remaining, 'slow-start');
+      }
+
       function ensureHlsInstance() {
         if (!window.Hls || !window.Hls.isSupported()) return null;
         if (hlsInstance) return hlsInstance;
 
+        const profile = getQualityProfile();
         hlsInstance = new window.Hls({
           enableWorker: true,
-          lowLatencyMode: true,
-          liveSyncDurationCount: 1,
-          liveMaxLatencyDurationCount: 3,
-          maxBufferLength: 8,
-          maxMaxBufferLength: 14,
-          maxBufferSize: 30 * 1000 * 1000,
-          backBufferLength: 0,
+          lowLatencyMode: false,
+          startLevel: profile.startLevel,
+          autoLevelCapping: profile.autoLevelCapping,
+          capLevelToPlayerSize: true,
+          abrEwmaDefaultEstimate: profile.abrEwmaDefaultEstimate,
+          abrEwmaFastLive: 2.0,
+          abrEwmaSlowLive: 6.0,
+          abrBandWidthFactor: 0.85,
+          abrBandWidthUpFactor: 0.65,
+          maxStarvationDelay: 2.5,
+          maxLoadingDelay: 3.5,
+          nudgeMaxRetry: 5,
+          liveSyncDurationCount: 2,
+          liveMaxLatencyDurationCount: 5,
+          maxLiveSyncPlaybackRate: 1.25,
+          maxBufferLength: profile.maxBufferLength,
+          maxMaxBufferLength: 30,
+          maxBufferHole: 0.8,
+          highBufferWatchdogPeriod: 2,
+          maxBufferSize: 60 * 1000 * 1000,
+          backBufferLength: 14,
           startFragPrefetch: true,
-          testBandwidth: false,
-          manifestLoadingTimeOut: 3500,
-          manifestLoadingMaxRetry: 0,
-          levelLoadingTimeOut: 3500,
-          levelLoadingMaxRetry: 0,
-          fragLoadingTimeOut: 5000,
-          fragLoadingMaxRetry: 1,
+          testBandwidth: true,
+          manifestLoadingTimeOut: 5200,
+          manifestLoadingMaxRetry: 1,
+          levelLoadingTimeOut: 6200,
+          levelLoadingMaxRetry: 1,
+          fragLoadingTimeOut: 8500,
+          fragLoadingMaxRetry: 2,
           manifestLoadPolicy: {
             default: {
-              maxTimeToFirstByteMs: 3500,
-              maxLoadTimeMs: 3500,
-              timeoutRetry: { maxNumRetry: 0, retryDelayMs: 0, maxRetryDelayMs: 0 },
-              errorRetry: { maxNumRetry: 0, retryDelayMs: 0, maxRetryDelayMs: 0 }
+              maxTimeToFirstByteMs: 4000,
+              maxLoadTimeMs: 6000,
+              timeoutRetry: { maxNumRetry: 1, retryDelayMs: 250, maxRetryDelayMs: 600 },
+              errorRetry: { maxNumRetry: 1, retryDelayMs: 250, maxRetryDelayMs: 600 }
             }
           }
         });
 
         hlsInstance.attachMedia(videoEl);
 
+        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, (_e, data) => {
+          if (!state.playerOpen) return;
+          const levels = data?.levels || [];
+          if (state.qualityMode === 'low' && levels.length > 0) {
+            const capIdx = getSmartAutoCapLevel(levels, 480, 950000);
+            hlsInstance.autoLevelCapping = capIdx >= 0 ? capIdx : 0;
+            hlsInstance.nextLevel = capIdx >= 0 ? capIdx : 0;
+          } else if (state.qualityMode === 'high' && levels.length > 0) {
+            hlsInstance.autoLevelCapping = -1;
+            hlsInstance.nextLevel = levels.length - 1;
+          } else {
+            hlsInstance.autoLevelCapping = isSlowNetworkDetected()
+              ? getSmartAutoCapLevel(levels, 540, 1300000)
+              : -1;
+          }
+          markSignalActiveAndExtendWait('Señal conectada, cargando video…');
+        });
+
+        hlsInstance.on(window.Hls.Events.LEVEL_LOADED, () => {
+          markSignalActiveAndExtendWait('Señal conectada, preparando imagen…');
+        });
+
+        hlsInstance.on(window.Hls.Events.FRAG_LOADING, () => {
+          if (!state.playerOpen) return;
+          if (!activeRunManifestSeen) {
+            markSignalActiveAndExtendWait('Descargando video…');
+          }
+        });
+
+        hlsInstance.on(window.Hls.Events.FRAG_LOADED, () => {
+          if (!state.playerOpen) return;
+          if (activeRunManifestSeen && spinnerLabel && playerSpinner.classList.contains('visible')) {
+            spinnerLabel.textContent = 'Iniciando reproducción…';
+            const elapsed = Date.now() - activeRunStartedAt;
+            const remaining = Math.max(4500, SLOW_START_MAX_MS - elapsed);
+            scheduleSmartWatchdog(playbackRunId, remaining, 'slow-start');
+          }
+        });
+
+        hlsInstance.on(window.Hls.Events.LEVEL_SWITCHED, (_e, data) => {
+          const lvl = hlsInstance?.levels?.[data.level];
+          state.activeQualityHeight = lvl && lvl.height ? lvl.height : null;
+          updateQualityUi();
+        });
+
         hlsInstance.on(window.Hls.Events.FRAG_BUFFERED, () => {
-          clearWatchdog();
-          hideToast();
-          const ch = state.currentChannel;
-          const src = state.orderedSources[state.currentSourceIndex];
-          if (ch && src) {
-            saveStickySource(ch.id, src.url);
-            hudSubtitle.textContent = `· ${ch.quality || ch.group || 'HD'}${src.latency ? ` · ${src.latency} ms` : ''}`;
+          if (videoEl.error) return;
+          if (videoEl.readyState >= 2) {
+            clearWatchdog();
+            hideToast();
+            playerSpinner.classList.remove('visible');
+            const ch = state.currentChannel;
+            const src = state.orderedSources[state.currentSourceIndex];
+            if (ch && src) {
+              saveStickySource(ch.id, src.url);
+              const epg = getChannelEpg(ch);
+              const epgTxt = epg?.current ? ` · ${epg.current}` : '';
+              hudSubtitle.textContent = `· ${ch.quality || ch.group || 'En vivo'}${epgTxt}${src.latency ? ` · ${src.latency} ms` : ''}`;
+            }
           }
           updatePlayPauseIcon();
         });
 
         hlsInstance.on(window.Hls.Events.ERROR, (_event, data) => {
-          if (!state.playerOpen || !data || !data.fatal) return;
+          if (!state.playerOpen || !data) return;
 
-          if (!state.recoveryTriedForCurrentSource) {
-            state.recoveryTriedForCurrentSource = true;
-            if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
-              hlsInstance.recoverMediaError();
+          const src = state.orderedSources[state.currentSourceIndex];
+          const isNetworkErr = data.type === window.Hls.ErrorTypes.NETWORK_ERROR;
+          const errCode = data.response ? data.response.code : 0;
+          const isFragOrKeyErr =
+            data.details === window.Hls.ErrorDetails.FRAG_LOAD_ERROR ||
+            data.details === window.Hls.ErrorDetails.KEY_LOAD_ERROR;
+
+          // If playback stalls on a high level in Auto mode, step down smoothly to keep video flowing
+          if (
+            !data.fatal &&
+            state.qualityMode === 'auto' &&
+            (data.details === window.Hls.ErrorDetails.BUFFER_STALLED_ERROR ||
+              data.details === window.Hls.ErrorDetails.FRAG_LOAD_EMERGENCY_ABORTED)
+          ) {
+            state.stallCount++;
+            if (state.stallCount >= 2) {
+              state.runtimeSlowNet = true;
+            }
+            const levels = hlsInstance?.levels || [];
+            if (levels.length > 1 && hlsInstance.currentLevel > 0) {
+              const lowerCap = getSmartAutoCapLevel(levels, 480, 950000);
+              hlsInstance.autoLevelCapping = lowerCap >= 0 ? lowerCap : 0;
+              hlsInstance.nextLevel = hlsInstance.autoLevelCapping;
+            }
+          }
+
+          // Immediately handle fragment/key CORS block (even before hls.js marks it fatal)
+          if (isNetworkErr && isFragOrKeyErr && (errCode === 0 || errCode === 403) && src && state.currentChannel) {
+            if (!state.segProxyRetried) {
+              state.segProxyRetried = true;
+              const rawUrl = deobfuscateUrl(src.url);
+              proxyRequiredUrls.add(rawUrl);
+              segmentProxyUrls.add(rawUrl);
+              hlsInstance.loadSource(resolvePlaybackUrl(state.currentChannel, src, true, true));
               return;
             }
-            if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
-              const src = state.orderedSources[state.currentSourceIndex];
-              if (src && state.currentChannel) {
-                const currentUsedProxy =
-                  resolvePlaybackUrl(state.currentChannel, src, false).startsWith('/proxy');
-                if (!currentUsedProxy && (!data.response || data.response.code === 0)) {
-                  try {
-                    proxyRequiredHosts.add(new URL(deobfuscateUrl(src.url)).host);
-                  } catch {}
-                  hlsInstance.loadSource(resolvePlaybackUrl(state.currentChannel, src, true));
-                  return;
-                }
-                if (
-                  data.details === window.Hls.ErrorDetails.MANIFEST_LOAD_ERROR ||
-                  data.details === window.Hls.ErrorDetails.MANIFEST_LOAD_TIMEOUT
-                ) {
-                  hlsInstance.loadSource(resolvePlaybackUrl(state.currentChannel, src, currentUsedProxy));
-                  return;
-                }
-              }
-              hlsInstance.startLoad();
+          }
+
+          if (!data.fatal) return;
+
+          if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && !state.mediaRecoveryTried) {
+            state.mediaRecoveryTried = true;
+            hlsInstance.recoverMediaError();
+            return;
+          }
+
+          if (isNetworkErr && src && state.currentChannel) {
+            if (src.status === 'geo') {
+              advanceToNextSource('geo-direct');
+              return;
+            }
+            const rawUrl = deobfuscateUrl(src.url);
+            const resolved = resolvePlaybackUrl(state.currentChannel, src, false, false);
+            const currentUsedProxy = resolved.startsWith('/proxy');
+            const currentUsedSegProxy = resolved.includes('seg=1');
+
+            if (!currentUsedProxy && (!data.response || errCode === 0) && !state.manifestProxyRetried) {
+              state.manifestProxyRetried = true;
+              proxyRequiredUrls.add(rawUrl);
+              hlsInstance.loadSource(resolvePlaybackUrl(state.currentChannel, src, true, false));
+              return;
+            }
+
+            if (currentUsedProxy && !currentUsedSegProxy && (errCode === 0 || errCode === 403) && !state.segProxyRetried) {
+              state.segProxyRetried = true;
+              segmentProxyUrls.add(rawUrl);
+              hlsInstance.loadSource(resolvePlaybackUrl(state.currentChannel, src, true, true));
               return;
             }
           }
@@ -2483,37 +3962,104 @@
         return hlsInstance;
       }
 
-      function startSourceAt(index) {
-        const ch = state.currentChannel;
-        if (!ch || !state.playerOpen) return;
-
-        if (index >= state.orderedSources.length) {
-          clearWatchdog();
-          hideToast();
-          if (hlsInstance) hlsInstance.stopLoad();
-          playerErrorDesc.textContent = `Ninguna de las ${state.orderedSources.length} señales disponibles pudo reproducirse para ${ch.name}.`;
-          playerErrorBox.classList.add('visible');
-          wakeHud();
-          return;
+      async function stopPlaybackEngines() {
+        activePlaybackEngine = null;
+        videoEl.style.display = 'block';
+        if (hlsInstance) {
+          try {
+            hlsInstance.stopLoad();
+            hlsInstance.detachMedia();
+          } catch {}
         }
+        if (shakaInstance) {
+          try {
+            await shakaInstance.unload();
+          } catch {}
+        }
+        try {
+          videoEl.pause();
+          videoEl.removeAttribute('src');
+          videoEl.load();
+        } catch {}
+      }
 
-        const runId = ++playbackRunId;
-        state.currentSourceIndex = index;
-        state.recoveryTriedForCurrentSource = false;
-        playerErrorBox.classList.remove('visible');
-        updateHudSignalLabel();
+      async function destroyShakaIfNeeded() {
+        if (shakaInstance) {
+          try {
+            await shakaInstance.destroy();
+          } catch {}
+          shakaInstance = null;
+        }
+      }
 
-        const source = state.orderedSources[index];
-        const streamUrl = resolvePlaybackUrl(ch, source);
-        wakeHud();
+      const nuviaPrefetchMap = new Map();
+      let hlsLoadPromise = null;
+      let shakaLoadPromise = null;
 
-        clearWatchdog();
-        watchdogTimer = setTimeout(() => {
-          if (runId !== playbackRunId || !state.playerOpen) return;
-          advanceToNextSource('watchdog 10s sin buffer');
-        }, WATCHDOG_MS);
+      function loadExternalScript(src) {
+        return new Promise((resolve, reject) => {
+          const existing = document.querySelector(`script[src="${src}"]`);
+          if (existing) {
+            if (existing.dataset.loaded === '1') {
+              resolve();
+              return;
+            }
+            existing.addEventListener('load', () => resolve(), { once: true });
+            existing.addEventListener('error', () => reject(new Error('Script load error')), { once: true });
+            setTimeout(resolve, 1800);
+            return;
+          }
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => {
+            s.dataset.loaded = '1';
+            resolve();
+          };
+          s.onerror = () => reject(new Error('Script load error'));
+          document.head.appendChild(s);
+        });
+      }
 
-        const hls = ensureHlsInstance();
+      async function ensureHlsLoaded() {
+        if (window.Hls) return true;
+        if (!hlsLoadPromise) {
+          hlsLoadPromise = loadExternalScript(HLS_CDN_URL).catch(() => {});
+        }
+        await hlsLoadPromise;
+        return Boolean(window.Hls);
+      }
+
+      async function ensureShakaLoaded() {
+        if (window.shaka) return true;
+        if (!shakaLoadPromise) {
+          shakaLoadPromise = loadExternalScript(SHAKA_CDN_URL).catch(() => {});
+        }
+        await shakaLoadPromise;
+        return Boolean(window.shaka);
+      }
+
+      function fetchNuviaStreamInfo(rawUrl) {
+        const cleanEndpoint = rawUrl.replace(/\.m3u8$/i, '');
+        const now = Date.now();
+        const cached = nuviaPrefetchMap.get(cleanEndpoint);
+        if (cached && cached.expiresAt > now) {
+          return cached.promise;
+        }
+        const promise = fetch(`${cleanEndpoint}?json=1`).then(async (resp) => {
+          if (!resp.ok) throw new Error('Señal no disponible');
+          return resp.json();
+        });
+        promise.catch(() => {
+          const curr = nuviaPrefetchMap.get(cleanEndpoint);
+          if (curr && curr.promise === promise) nuviaPrefetchMap.delete(cleanEndpoint);
+        });
+        if (nuviaPrefetchMap.size > 30) nuviaPrefetchMap.clear();
+        nuviaPrefetchMap.set(cleanEndpoint, { promise, expiresAt: now + 15000 });
+        return promise;
+      }
+
+      async function playHlsUrl(url, channel, source) {
         const tryPlay = () => {
           videoEl.play().catch((err) => {
             if (err && err.name === 'NotAllowedError' && !videoEl.muted) {
@@ -2523,16 +4069,175 @@
             }
           });
         };
+
+        if (!window.Hls) {
+          await ensureHlsLoaded();
+          if (!state.playerOpen || !state.currentChannel || state.currentChannel.id !== channel.id) return;
+        }
+
+        const hls = ensureHlsInstance();
         if (hls) {
           hls.stopLoad();
-          hls.loadSource(streamUrl);
+          if (hls.media !== videoEl) {
+            hls.attachMedia(videoEl);
+          }
+          hls.loadSource(url);
           tryPlay();
         } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-          videoEl.src = streamUrl;
+          videoEl.src = url;
           tryPlay();
         } else {
           advanceToNextSource('HLS no soportado');
         }
+      }
+
+      async function startSourceAt(index) {
+        const ch = state.currentChannel;
+        if (!ch || !state.playerOpen) return;
+
+        if (index >= state.orderedSources.length) {
+          clearWatchdog();
+          hideToast();
+          playerSpinner.classList.remove('visible');
+          await stopPlaybackEngines();
+          playerErrorDesc.textContent =
+            state.orderedSources.length > 0
+              ? `Ninguna de las ${state.orderedSources.length} señales disponibles pudo reproducirse para ${ch.name}.`
+              : `No hay señales en vivo disponibles ahora mismo para ${ch.name}.`;
+          playerErrorBox.classList.add('visible');
+          wakeHud();
+          return;
+        }
+
+        const runId = ++playbackRunId;
+        activeRunManifestSeen = false;
+        activeRunStartedAt = Date.now();
+        state.currentSourceIndex = index;
+        state.manifestProxyRetried = false;
+        state.segProxyRetried = false;
+        state.mediaRecoveryTried = false;
+        state.activeQualityHeight = null;
+        updateQualityUi();
+        playerErrorBox.classList.remove('visible');
+        updateHudSignalLabel();
+        renderSignalPopover();
+
+        const source = state.orderedSources[index];
+        const rawUrl = deobfuscateUrl(source.url);
+        const serverNote = source.server ? ` (${source.server})` : '';
+        wakeHud();
+
+        playerSpinner.classList.add('visible');
+        spinnerLabel.textContent =
+          index === 0
+            ? `Sintonizando${serverNote}…`
+            : `Probando respaldo (${index + 1}/${state.orderedSources.length})${serverNote}…`;
+
+        // Pre-fire Nuvia metadata lookup concurrently with player engine teardown for instant zapping
+        const nuviaPromise = rawUrl.startsWith('/api/nuvia-stream/')
+          ? fetchNuviaStreamInfo(rawUrl)
+          : null;
+
+        await stopPlaybackEngines();
+        if (runId !== playbackRunId || !state.playerOpen) return;
+
+        const initialTimeout = source.status === 'geo' ? GEO_TIMEOUT_MS : DEAD_TIMEOUT_MS;
+        scheduleSmartWatchdog(runId, initialTimeout, 'dead-check');
+
+        // 1. Multi-server Direct CDN stream (HLS or DASH ClearKey via Shaka Player)
+        if (nuviaPromise) {
+          try {
+            const info = await nuviaPromise;
+            if (runId !== playbackRunId || !state.playerOpen) return;
+
+            if (info.type === 'dash') {
+              activePlaybackEngine = 'dash';
+              const hasShaka = await ensureShakaLoaded();
+              if (runId !== playbackRunId || !state.playerOpen) return;
+              if (!hasShaka || !window.shaka) {
+                advanceToNextSource('DASH no soportado');
+                return;
+              }
+              if (!shakaPolyfilled) {
+                window.shaka.polyfill.installAll();
+                shakaPolyfilled = true;
+              }
+              if (hlsInstance) {
+                hlsInstance.destroy();
+                hlsInstance = null;
+              }
+              if (!shakaInstance) {
+                shakaInstance = new window.shaka.Player();
+                await shakaInstance.attach(videoEl);
+                shakaInstance.addEventListener('adaptation', () => {
+                  if (!state.playerOpen || activePlaybackEngine !== 'dash' || !shakaInstance) return;
+                  const activeTracks = shakaInstance.getVariantTracks?.().filter((t) => t.active) || [];
+                  if (activeTracks[0]?.height) {
+                    state.activeQualityHeight = activeTracks[0].height;
+                    updateQualityUi();
+                  }
+                });
+                shakaInstance.addEventListener('error', () => {
+                  if (!state.playerOpen || activePlaybackEngine !== 'dash') return;
+                  advanceToNextSource('error DASH');
+                });
+              }
+              const slowNet = isSlowNetworkDetected();
+              shakaInstance.configure({
+                drm: info.clearKeys ? { clearKeys: info.clearKeys } : { clearKeys: {} },
+                abr: getShakaAbrConfig(),
+                manifest: {
+                  dash: {
+                    ignoreMinBufferTime: true,
+                    autoCorrectDrift: true
+                  }
+                },
+                streaming: {
+                  bufferingGoal: slowNet ? 6 : 4,
+                  rebufferingGoal: 1,
+                  bufferBehind: 12,
+                  retryParameters: { maxAttempts: 2, baseDelay: 250 }
+                }
+              });
+              markSignalActiveAndExtendWait(`Cargando${serverNote || ' señal HD'}…`);
+              await shakaInstance.load(info.playUrl);
+              if (runId !== playbackRunId || !state.playerOpen) return;
+              const activeTracks = shakaInstance.getVariantTracks?.().filter((t) => t.active) || [];
+              if (activeTracks[0]?.height) {
+                state.activeQualityHeight = activeTracks[0].height;
+                updateQualityUi();
+              }
+              videoEl.play().catch((err) => {
+                if (err && err.name === 'NotAllowedError' && !videoEl.muted) {
+                  videoEl.muted = true;
+                  updateMuteIcon();
+                  videoEl.play().catch(() => {});
+                }
+              });
+              return;
+            }
+
+            // HLS directly from CDN (0 server bandwidth)
+            activePlaybackEngine = 'hls';
+            await destroyShakaIfNeeded();
+            if (runId !== playbackRunId || !state.playerOpen) return;
+            markSignalActiveAndExtendWait(`Conectando${serverNote}…`);
+            playHlsUrl(info.playUrl, ch, source);
+            return;
+          } catch {
+            if (runId === playbackRunId && state.playerOpen) {
+              advanceToNextSource('error en señal');
+            }
+            return;
+          }
+        }
+
+        // 2. Standard M3U8 HLS stream (including /api/pluto-stream/*)
+        activePlaybackEngine = 'hls';
+        await destroyShakaIfNeeded();
+        if (runId !== playbackRunId || !state.playerOpen) return;
+        const streamUrl = resolvePlaybackUrl(ch, source);
+        playHlsUrl(streamUrl, ch, source);
       }
 
       function advanceToNextSource(_reason) {
@@ -2540,37 +4245,65 @@
         clearWatchdog();
         const nextIdx = state.currentSourceIndex + 1;
         if (nextIdx < state.orderedSources.length) {
-          showToast(`Buscando otra señal… (${nextIdx + 1}/${state.orderedSources.length})`);
+          showToast(`Buscando señal de respaldo… (${nextIdx + 1}/${state.orderedSources.length})`);
         }
         startSourceAt(nextIdx);
       }
 
-      function getActiveZapList() {
+      function getBaseZapPool() {
         if (state.zappingMode && state.zappingQueue.length > 0) {
           return state.zappingQueue;
         }
         return state.filteredChannels.length > 0 ? state.filteredChannels : state.allChannels;
       }
 
+      function filterZapPoolByCategory(pool, catKey) {
+        if (!catKey || catKey === 'Todas') return pool;
+        if (catKey === 'Principales') return pool.filter((ch) => ch.isPrincipal);
+        if (catKey === '24/7') return pool.filter((ch) => Boolean(ch.is247));
+        return pool.filter((ch) => ch.group === catKey);
+      }
+
+      function getActiveZapList() {
+        const pool = getBaseZapPool();
+        if (state.zappingMode && state.zappingDrawerCategory !== 'Todas') {
+          const filtered = filterZapPoolByCategory(pool, state.zappingDrawerCategory);
+          if (filtered.length > 0) return filtered;
+        }
+        return pool;
+      }
+
       function buildClientZappingQueue() {
         const byId = new Map(state.allChannels.map((ch) => [ch.id, ch]));
         const queue = [];
+        const seen = new Set();
         for (const id of state.zappingIds) {
           const ch = byId.get(id);
-          if (ch) queue.push(ch);
+          if (ch && !seen.has(ch.id)) {
+            seen.add(ch.id);
+            queue.push(ch);
+          }
         }
-        if (queue.length > 0) return queue;
-        return state.allChannels.slice(0, 80);
+        for (const ch of state.allChannels) {
+          if (!seen.has(ch.id)) {
+            seen.add(ch.id);
+            queue.push(ch);
+          }
+        }
+        return queue;
       }
 
-      function startZapping() {
+      function startZapping(initialCategory = 'Todas') {
         const queue = buildClientZappingQueue();
         if (queue.length === 0) return;
         state.zappingQueue = queue;
         state.zappingMode = true;
-        state.zappingDrawerCategory = 'Todas';
-        openChannel(queue[0], 0);
-        showToast(`Modo Zapping (${queue.length} canales) · Usá ▲/▼ o G para la guía`, 3400);
+        state.zappingDrawerCategory = initialCategory || 'Todas';
+        const activeList = getActiveZapList();
+        const target = activeList[0] || queue[0];
+        openChannel(target, 0);
+        const catNote = initialCategory && initialCategory !== 'Todas' ? ` · ${initialCategory}` : '';
+        showToast(`Zapping TV (${activeList.length} canales${catNote}) · Usá ▲/▼ o G para la guía`, 3200);
       }
 
       function setZappingDrawerOpen(isOpen) {
@@ -2588,30 +4321,47 @@
         }
       }
 
+      function getCompactCatLabel(cat) {
+        const map = {
+          'Aire y Locales': 'Aire',
+          'Noticias y Actualidad': 'Noticias',
+          'Cine y Series': 'Cine y Series',
+          'Cine y Series Premium': 'Premium',
+          'Infantiles y Juveniles': 'Infantiles',
+          'Documentales y Cultura': 'Docs y Cultura',
+          'Estilo de Vida y Variedades': 'Variedades'
+        };
+        return map[cat] || cat;
+      }
+
       function renderZappingDrawer() {
-        const list = getActiveZapList();
+        zappingCats.classList.remove('hidden');
+        const list = getBaseZapPool();
         const catOptions = [
           { key: 'Todas', label: 'Todos' },
           { key: 'Principales', label: 'Principales' },
-          { key: '24/7', label: '24/7' },
-          { key: 'Noticias', label: 'Noticias' },
-          { key: 'Deportes', label: 'Deportes' },
-          { key: 'Infantil', label: 'Infantil' },
-          { key: 'Cine y Series', label: 'Cine' },
-          { key: 'Documentales', label: 'Docs' },
-          { key: 'Música', label: 'Música' }
+          { key: '24/7', label: '24/7' }
         ];
+        const seenCats = new Set(['Todas', 'Principales', '24/7']);
+        for (const cat of state.categories) {
+          if (!seenCats.has(cat)) {
+            seenCats.add(cat);
+            catOptions.push({ key: cat, label: getCompactCatLabel(cat) });
+          }
+        }
+        for (const ch of list) {
+          const g = ch.group || 'Otros';
+          if (!seenCats.has(g)) {
+            seenCats.add(g);
+            catOptions.push({ key: g, label: getCompactCatLabel(g) });
+          }
+        }
 
-        zappingDrawerTitle.textContent = state.zappingMode ? 'Guía Zapping' : 'Canales';
+        zappingDrawerTitle.textContent = state.zappingMode ? 'Zapping en vivo' : 'Guía de canales';
 
         zappingCats.innerHTML = '';
         for (const opt of catOptions) {
-          const count = list.filter((ch) => {
-            if (opt.key === 'Todas') return true;
-            if (opt.key === 'Principales') return ch.isPrincipal;
-            if (opt.key === '24/7') return ch.is247;
-            return ch.group === opt.key;
-          }).length;
+          const count = filterZapPoolByCategory(list, opt.key).length;
           if (opt.key !== 'Todas' && count === 0) continue;
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -2622,6 +4372,7 @@
             e.stopPropagation();
             state.zappingDrawerCategory = opt.key;
             renderZappingDrawer();
+            zappingList.scrollTop = 0;
           });
           zappingCats.appendChild(btn);
         }
@@ -2664,8 +4415,13 @@
 
           const catSpan = document.createElement('span');
           catSpan.className = 'zapping-item-cat';
-          const grp = ch.group === '⭐ Principales' ? 'Principal' : (ch.group || 'General');
-          catSpan.textContent = ch.is247 && grp !== 'Principal' ? `24/7 · ${grp}` : grp;
+          const epg = getChannelEpg(ch);
+          const grp = ch.group || 'General';
+          catSpan.textContent = epg?.current
+            ? `${grp} · ${epg.current}`
+            : ch.is247
+              ? `24/7 · ${grp}`
+              : grp;
 
           meta.appendChild(nameSpan);
           meta.appendChild(catSpan);
@@ -2682,6 +4438,66 @@
           frag.appendChild(item);
         }
         zappingList.appendChild(frag);
+      }
+
+      function hideZapBannerOsd() {
+        if (zapBannerTimer) {
+          clearTimeout(zapBannerTimer);
+          zapBannerTimer = null;
+        }
+        zapBannerOsd.classList.remove('visible');
+      }
+
+      function showZapBannerOsd(ch, chNum, activeList) {
+        if (!ch || !zapBannerOsd) return;
+        if (zapBannerTimer) clearTimeout(zapBannerTimer);
+
+        zapBannerOsd.innerHTML = '';
+
+        const numEl = document.createElement('span');
+        numEl.className = 'zap-banner-num tabular-nums';
+        numEl.textContent = String(chNum).padStart(3, '0');
+
+        const logoEl = document.createElement('span');
+        logoEl.className = 'zap-banner-logo';
+        logoEl.appendChild(createLogoContent(ch.logo, ch.name));
+
+        const infoEl = document.createElement('div');
+        infoEl.className = 'zap-banner-info';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'zap-banner-name';
+        nameEl.textContent = ch.name;
+
+        const epg = getChannelEpg(ch);
+        const subEl = document.createElement('div');
+        subEl.className = 'zap-banner-sub';
+        subEl.textContent = epg?.current
+          ? `${ch.group || 'TV'} · Ahora: ${epg.current}`
+          : `${ch.group || 'En vivo'}${ch.quality ? ` · ${ch.quality}` : ''}`;
+
+        infoEl.appendChild(nameEl);
+        infoEl.appendChild(subEl);
+
+        if (Array.isArray(activeList) && activeList.length > 1) {
+          const currIdx = activeList.findIndex((item) => item.id === ch.id);
+          const nextCh = activeList[((currIdx >= 0 ? currIdx : 0) + 1) % activeList.length];
+          if (nextCh && nextCh.id !== ch.id) {
+            const nextEl = document.createElement('div');
+            nextEl.className = 'zap-banner-next';
+            nextEl.textContent = `Siguiente (▼): ${nextCh.name}`;
+            infoEl.appendChild(nextEl);
+          }
+        }
+
+        zapBannerOsd.appendChild(numEl);
+        zapBannerOsd.appendChild(logoEl);
+        zapBannerOsd.appendChild(infoEl);
+        zapBannerOsd.classList.add('visible');
+
+        zapBannerTimer = setTimeout(() => {
+          zapBannerOsd.classList.remove('visible');
+        }, 3200);
       }
 
       function commitDialBuffer() {
@@ -2709,9 +4525,19 @@
       }
 
       function openChannel(ch, displayIndex = 0) {
+        if (state.currentChannel && state.currentChannel.id !== ch.id) {
+          state.previousChannel = state.currentChannel;
+        }
+        hudLastBtn.disabled = !state.previousChannel;
+        if (state.previousChannel) {
+          hudLastBtn.title = `Último canal: ${state.previousChannel.name} (L)`;
+        }
+
         state.playerOpen = true;
         state.userPaused = false;
         state.currentChannel = ch;
+        closeQualityPopover();
+        closeSignalPopover();
         if (!state.zappingMode) {
           state.lastFocusedChannelId = ch.id;
         }
@@ -2720,10 +4546,13 @@
         const activeList = getActiveZapList();
         const idxInList = activeList.findIndex((item) => item.id === ch.id);
         const chNum = idxInList >= 0 ? idxInList + 1 : displayIndex + 1;
+        const epg = getChannelEpg(ch);
 
         hudNumber.textContent = String(chNum).padStart(3, '0');
         hudTitle.textContent = ch.name;
-        hudSubtitle.textContent = `· ${ch.quality || (ch.is247 ? '24/7' : ch.group) || 'En vivo'}`;
+        hudSubtitle.textContent = epg?.current
+          ? `· ${epg.current}`
+          : `· ${ch.quality || (ch.is247 ? '24/7' : ch.group) || 'En vivo'}`;
         hudLogoBox.innerHTML = '';
         hudLogoBox.appendChild(createLogoContent(ch.logo, ch.name));
         updateHudFavButton();
@@ -2735,16 +4564,28 @@
         if (state.zappingDrawerOpen) {
           renderZappingDrawer();
         }
+        showZapBannerOsd(ch, chNum, activeList);
         wakeHud();
         hideToast();
         startSourceAt(0);
+      }
+
+      function unlockScreenOrientation() {
+        try {
+          if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+            Promise.resolve(screen.orientation.unlock()).catch(() => {});
+          }
+        } catch {}
       }
 
       function closePlayer() {
         if (!state.playerOpen) return false;
         state.playerOpen = false;
         state.zappingMode = false;
+        closeQualityPopover();
+        closeSignalPopover();
         setZappingDrawerOpen(false);
+        hideZapBannerOsd();
         if (dialTimer) clearTimeout(dialTimer);
         dialBuffer = '';
         hudDialOsd.classList.remove('visible');
@@ -2752,15 +4593,15 @@
         clearWatchdog();
         if (hudHideTimer) clearTimeout(hudHideTimer);
         hideToast();
+        playerSpinner.classList.remove('visible');
         playerErrorBox.classList.remove('visible');
 
-        if (hlsInstance) hlsInstance.stopLoad();
-        videoEl.pause();
-        videoEl.removeAttribute('src');
+        stopPlaybackEngines();
 
         if (document.fullscreenElement) {
           document.exitFullscreen().catch(() => {});
         }
+        unlockScreenOrientation();
 
         playerOverlay.classList.remove('open');
         document.body.style.overflow = '';
@@ -2781,6 +4622,11 @@
         const base = currIdx >= 0 ? currIdx : 0;
         const nextIdx = (base + delta + list.length) % list.length;
         openChannel(list[nextIdx], nextIdx);
+      }
+
+      function zapPreviousWatched() {
+        if (!state.playerOpen || !state.previousChannel) return;
+        openChannel(state.previousChannel, 0);
       }
 
       function zapRandom() {
@@ -2805,7 +4651,41 @@
         wakeHud();
       }
 
+      function toggleFullscreenLandscape() {
+        if (!document.fullscreenElement) {
+          const req = playerOverlay.requestFullscreen?.();
+          if (req && typeof req.then === 'function') {
+            req
+              .then(() => {
+                try {
+                  if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                    screen.orientation.lock('landscape').catch(() => {});
+                  }
+                } catch {}
+              })
+              .catch(() => {});
+          }
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+          unlockScreenOrientation();
+        }
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) {
+          unlockScreenOrientation();
+        }
+      });
+
       window.tvBack = function () {
+        if (qualityPopoverOpen) {
+          closeQualityPopover();
+          return true;
+        }
+        if (signalPopoverOpen) {
+          closeSignalPopover();
+          return true;
+        }
         if (state.zappingDrawerOpen) {
           setZappingDrawerOpen(false);
           return true;
@@ -2818,6 +4698,8 @@
           playerOpen: state.playerOpen,
           zappingMode: state.zappingMode,
           zappingDrawerOpen: state.zappingDrawerOpen,
+          qualityMode: state.qualityMode,
+          activePlaybackEngine,
           zappingQueueCount: state.zappingQueue.length,
           currentChannelId: state.currentChannel?.id || null,
           currentSourceIndex: state.currentSourceIndex,
@@ -2846,10 +4728,19 @@
       };
 
       videoEl.addEventListener('playing', () => {
+        if (videoEl.error) return;
         updatePlayPauseIcon();
-        if (!window.Hls || !window.Hls.isSupported()) {
-          clearWatchdog();
-          hideToast();
+        clearWatchdog();
+        hideToast();
+        playerSpinner.classList.remove('visible');
+        const ch = state.currentChannel;
+        const src = state.orderedSources[state.currentSourceIndex];
+        if (ch && src) {
+          saveStickySource(ch.id, src.url);
+          const srvTag = src.server ? ` · ${src.server}` : '';
+          const epg = getChannelEpg(ch);
+          const epgTxt = epg?.current ? ` · ${epg.current}` : '';
+          hudSubtitle.textContent = `· ${src.quality || ch.quality || ch.group || 'En vivo'}${srvTag}${epgTxt}${src.latency ? ` · ${src.latency} ms` : ''}`;
         }
       });
 
@@ -2857,16 +4748,27 @@
 
       videoEl.addEventListener('error', () => {
         if (!state.playerOpen) return;
-        if (!window.Hls || !window.Hls.isSupported()) {
-          advanceToNextSource('video error');
+        if (activePlaybackEngine === 'hls' && hlsInstance && window.Hls && window.Hls.isSupported()) {
+          if (!state.mediaRecoveryTried) {
+            state.mediaRecoveryTried = true;
+            try {
+              hlsInstance.recoverMediaError();
+              return;
+            } catch {}
+          }
+          advanceToNextSource('video decode error');
+          return;
         }
+        advanceToNextSource('video error');
       });
 
       hudCloseBtn.addEventListener('click', closePlayer);
       errorCloseBtn.addEventListener('click', closePlayer);
+      hudLastBtn.addEventListener('click', zapPreviousWatched);
       hudPrevBtn.addEventListener('click', () => zapChannel(-1));
       hudNextBtn.addEventListener('click', () => zapChannel(1));
       hudShuffleBtn.addEventListener('click', () => zapRandom());
+
       hudGuideBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         setZappingDrawerOpen(!state.zappingDrawerOpen);
@@ -2876,29 +4778,50 @@
         setZappingDrawerOpen(false);
       });
       zappingDrawer.addEventListener('click', (e) => e.stopPropagation());
+
       hudPlayPauseBtn.addEventListener('click', togglePlayPause);
       hudMuteBtn.addEventListener('click', () => {
         videoEl.muted = !videoEl.muted;
         updateMuteIcon();
         wakeHud();
       });
-      hudFullscreenBtn.addEventListener('click', () => {
-        if (!document.fullscreenElement) {
-          playerOverlay.requestFullscreen?.().catch(() => {});
-        } else {
-          document.exitFullscreen?.().catch(() => {});
-        }
+
+      hudQualityBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeSignalPopover();
+        qualityPopoverOpen = !qualityPopoverOpen;
+        qualityPopover.classList.toggle('open', qualityPopoverOpen);
+        hudQualityBtn.setAttribute('aria-expanded', String(qualityPopoverOpen));
         wakeHud();
       });
+
+      qualityPopover.querySelectorAll('.quality-opt').forEach((opt) => {
+        opt.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setQualityMode(opt.dataset.quality);
+          closeQualityPopover();
+          wakeHud();
+        });
+      });
+
+      hudFullscreenBtn.addEventListener('click', () => {
+        toggleFullscreenLandscape();
+        wakeHud();
+      });
+
       hudFavBtn.addEventListener('click', () => {
         if (state.currentChannel) toggleFavorite(state.currentChannel.id);
         wakeHud();
       });
-      hudSignalBtn.addEventListener('click', () => {
+
+      hudSignalBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         if (!state.orderedSources.length) return;
-        const nextIdx = (state.currentSourceIndex + 1) % state.orderedSources.length;
-        showToast(`Cambiando a señal ${nextIdx + 1}/${state.orderedSources.length}…`);
-        startSourceAt(nextIdx);
+        closeQualityPopover();
+        renderSignalPopover();
+        signalPopoverOpen = !signalPopoverOpen;
+        signalPopover.classList.toggle('open', signalPopoverOpen);
+        hudSignalBtn.setAttribute('aria-expanded', String(signalPopoverOpen));
         wakeHud();
       });
 
@@ -2925,11 +4848,39 @@
         startSourceAt(0);
       });
 
-      playerOverlay.addEventListener('mousemove', wakeHud);
-      playerOverlay.addEventListener('touchstart', wakeHud, { passive: true });
-      playerOverlay.addEventListener('click', wakeHud);
+      // Touch swipe up/down channel zapping on player surface
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchStartTarget = null;
+      playerOverlay.addEventListener('touchstart', (e) => {
+        wakeHud();
+        if (e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          touchStartTarget = e.target;
+        }
+      }, { passive: true });
 
-      // Search & Toggle All
+      playerOverlay.addEventListener('touchend', (e) => {
+        if (!state.playerOpen || state.zappingDrawerOpen || !e.changedTouches.length) return;
+        if (touchStartTarget && (touchStartTarget.closest('.zapping-drawer') || touchStartTarget.closest('.player-dock'))) {
+          return;
+        }
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+          zapChannel(dy < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      playerOverlay.addEventListener('mousemove', wakeHud);
+      playerOverlay.addEventListener('click', (e) => {
+        if (e.target === videoEl || e.target === playerOverlay || e.target === playerHud) {
+          wakeHud();
+        }
+      });
+
+      // Search filter
       searchInput.addEventListener('input', () => {
         state.searchQuery = searchInput.value;
         searchClearBtn.classList.toggle('visible', state.searchQuery.length > 0);
@@ -2944,13 +4895,7 @@
         searchInput.focus();
       });
 
-      toggleAllBtn.addEventListener('click', () => {
-        state.includeAll = !state.includeAll;
-        toggleAllBtn.setAttribute('aria-pressed', String(state.includeAll));
-        fetchChannels();
-      });
-
-      // Spatial D-pad / Keyboard Navigation
+      // Spatial D-pad / TV Remote Keyboard Navigation
       function getGridCards() {
         return Array.from(document.querySelectorAll('.channel-play-btn')).filter(
           (el) => el.offsetParent !== null
@@ -2976,7 +4921,9 @@
           wakeHud();
           if (e.key === 'Escape' || e.key === 'BrowserBack' || e.key === 'Backspace') {
             e.preventDefault();
-            if (state.zappingDrawerOpen) setZappingDrawerOpen(false);
+            if (qualityPopoverOpen) closeQualityPopover();
+            else if (signalPopoverOpen) closeSignalPopover();
+            else if (state.zappingDrawerOpen) setZappingDrawerOpen(false);
             else closePlayer();
           } else if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'ChannelUp') {
             e.preventDefault();
@@ -2990,6 +4937,9 @@
           } else if (e.key.toLowerCase() === 'g') {
             e.preventDefault();
             setZappingDrawerOpen(!state.zappingDrawerOpen);
+          } else if (e.key.toLowerCase() === 'l') {
+            e.preventDefault();
+            zapPreviousWatched();
           } else if (e.key.toLowerCase() === 'r') {
             e.preventDefault();
             zapRandom();
@@ -3001,7 +4951,12 @@
             hudMuteBtn.click();
           } else if (e.key.toLowerCase() === 's') {
             e.preventDefault();
-            hudSignalBtn.click();
+            if (state.orderedSources.length > 0) {
+              const nextIdx = (state.currentSourceIndex + 1) % state.orderedSources.length;
+              const srvName = state.orderedSources[nextIdx]?.server || `Servidor ${nextIdx + 1}`;
+              showToast(`Cambiando a ${srvName}…`);
+              startSourceAt(nextIdx);
+            }
           } else if (/^\d$/.test(e.key)) {
             e.preventDefault();
             handleDialDigit(e.key);
@@ -3092,19 +5047,406 @@
         }
       });
 
+      const AGENDA_NAME_ALIASES = new Map([
+        ['directv sports', 'dsports'],
+        ['directv sports 2', 'dsports 2'],
+        ['directv sports +', 'dsports+'],
+        ['directv sports+', 'dsports+'],
+        ['dsports+', 'dsports+'],
+        ['espn', 'espn'],
+        ['espn argentina', 'espn argentina'],
+        ['espn 2', 'espn 2'],
+        ['espn 3', 'espn 3'],
+        ['espn 4', 'espn 4'],
+        ['espn 5', 'espn 5'],
+        ['espn 6', 'espn 6'],
+        ['espn 7', 'espn 7'],
+        ['espn premium', 'espn premium'],
+        ['tyc sports', 'tyc sports'],
+        ['tnt sports', 'tnt sports'],
+        ['tnt sports argentina', 'tnt sports'],
+        ['fox sports', 'fox sports'],
+        ['fox sports 1', 'fox sports'],
+        ['fox sports 2', 'fox sports 2'],
+        ['fox sports 3', 'fox sports 3'],
+        ['fox sports premium', 'fox sports premium'],
+        ['tv publica', 'tv publica'],
+        ['telefe', 'telefe'],
+        ['deportv', 'deportv'],
+        ['nba tv', 'nba tv'],
+        ['gol tv', 'gol tv'],
+        ['win sports', 'win sports'],
+        ['win sports+', 'win sports+'],
+        ['win sports plus', 'win sports+'],
+        ['tudn', 'tudn'],
+        ['vix deportes', 'vix deportes'],
+        ['formula 1', 'formula 1 tv'],
+        ['f1 tv', 'formula 1 tv']
+      ]);
+
+      function resolveBroadcastChannel(b) {
+        const chObj = b?.channel || null;
+        const rawId = chObj?.id ? String(chObj.id) : '';
+        const rawName = String(chObj?.name || b?.name || '').trim();
+
+        if (rawId) {
+          const bySourceUuid = state.allChannels.find((ch) =>
+            (ch.sources || []).some((s) => deobfuscateUrl(s.url).includes(rawId))
+          );
+          if (bySourceUuid) return bySourceUuid;
+        }
+
+        const norm = normalizeText(rawName).replace(/\s*\([^)]*\)/g, '').trim();
+        const mapped = AGENDA_NAME_ALIASES.get(norm) || norm;
+        const byName = state.allChannels.find((ch) => normalizeText(ch.name) === mapped);
+        if (byName) return byName;
+
+        const byPartial = state.allChannels.find(
+          (ch) => mapped && normalizeText(ch.name).includes(mapped) && ch.group === 'Deportes'
+        );
+        if (byPartial) return byPartial;
+
+        if (rawId) {
+          return {
+            id: `agenda-${rawId}`,
+            name: rawName || 'Transmisión en vivo',
+            logo: '',
+            group: 'Deportes',
+            quality: 'HD',
+            sources: [
+              {
+                url: `/api/nuvia-stream/${rawId}.m3u8`,
+                server: rawName || 'Señal en vivo',
+                quality: 'HD',
+                status: 'ok',
+                latency: null
+              }
+            ]
+          };
+        }
+        return null;
+      }
+
+      function buildBroadcastButtons(ev) {
+        const seen = new Set();
+        const items = [];
+        const addItem = (name, chObj) => {
+          const cleanName = String(name || chObj?.name || '').trim();
+          const key = `${cleanName.toLowerCase()}|${chObj?.id || ''}`;
+          if (!cleanName || seen.has(key)) return;
+          const resolved = resolveBroadcastChannel({ name: cleanName, channel: chObj });
+          if (!resolved) return;
+          seen.add(key);
+          items.push({
+            label: resolved.name || cleanName,
+            channel: resolved,
+            isExactCatalog: !String(resolved.id).startsWith('agenda-')
+          });
+        };
+
+        if (Array.isArray(ev.broadcasts)) {
+          for (const b of ev.broadcasts) {
+            addItem(b.name, b.channel);
+          }
+        }
+        if (Array.isArray(ev.channels)) {
+          for (const c of ev.channels) {
+            addItem(c.name, c);
+          }
+        }
+
+        items.sort((a, b) => (b.isExactCatalog ? 1 : 0) - (a.isExactCatalog ? 1 : 0));
+        return items;
+      }
+
+      function formatKickoffTime(iso) {
+        if (!iso) return 'Por confirmar';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return 'Por confirmar';
+        return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) + ' hs';
+      }
+
+      function renderAgendaView() {
+        const events = state.agendaData[state.agendaDay] || [];
+        const liveEvents = events.filter((ev) => ev.status === 'live');
+        if (state.agendaDay === 'today') {
+          agendaLiveCount.textContent = liveEvents.length > 0 ? String(liveEvents.length) : '';
+        }
+
+        pageTitle.textContent = 'Partidos en vivo y agenda';
+
+        const sportsMap = new Map();
+        for (const ev of events) {
+          const sp = ev.sport || 'Otros';
+          sportsMap.set(sp, (sportsMap.get(sp) || 0) + 1);
+        }
+
+        agendaSportBar.innerHTML = '';
+        const makeSportChip = (key, label) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'cat-quick-btn';
+          b.textContent = label;
+          b.setAttribute('aria-pressed', String(state.agendaSport === key));
+          b.addEventListener('click', () => {
+            state.agendaSport = key;
+            renderAgendaView();
+            scrollPageToTop();
+          });
+          agendaSportBar.appendChild(b);
+        };
+
+        makeSportChip('Todos', `Todos (${events.length})`);
+        if (liveEvents.length > 0) {
+          makeSportChip('En vivo', `En vivo (${liveEvents.length})`);
+        }
+        for (const [sp, count] of sportsMap.entries()) {
+          makeSportChip(sp, `${sp} (${count})`);
+        }
+
+        let list = events;
+        if (state.agendaSport === 'En vivo') {
+          list = list.filter((ev) => ev.status === 'live');
+        } else if (state.agendaSport !== 'Todos') {
+          list = list.filter((ev) => (ev.sport || 'Otros') === state.agendaSport);
+        }
+
+        const q = normalizeText(state.searchQuery);
+        if (q) {
+          list = list.filter((ev) => {
+            const hay = [
+              ev.title,
+              ev.competition,
+              ev.sport,
+              ...(ev.participants || []).map((p) => p.name),
+              ...(ev.broadcasts || []).map((b) => b.name)
+            ]
+              .map(normalizeText)
+              .join(' ');
+            return hay.includes(q);
+          });
+        }
+
+        const dayLabel = state.agendaDay === 'tomorrow' ? 'Mañana' : 'Hoy';
+        channelCountEl.textContent = `${list.length} ${list.length === 1 ? 'evento' : 'eventos'} · ${dayLabel}${liveEvents.length > 0 && state.agendaDay === 'today' ? ` · ${liveEvents.length} en vivo ahora` : ''} · Tocá un partido para verlo`;
+
+        agendaGrid.innerHTML = '';
+
+        if (state.agendaLoading && !state.agendaData[state.agendaDay]) {
+          for (let i = 0; i < 6; i++) {
+            const sk = document.createElement('div');
+            sk.className = 'skeleton-card';
+            agendaGrid.appendChild(sk);
+          }
+          return;
+        }
+
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          const h2 = document.createElement('h2');
+          h2.textContent = state.agendaError ? 'No pudimos cargar la agenda' : 'Sin partidos en este filtro';
+          const p = document.createElement('p');
+          p.textContent = state.agendaError || 'Probá cambiar el deporte, el día o limpiar la búsqueda.';
+          empty.appendChild(h2);
+          empty.appendChild(p);
+          agendaGrid.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (const ev of list) {
+          const isLive = ev.status === 'live';
+          const broadcasts = buildBroadcastButtons(ev);
+          const primaryTarget = broadcasts[0]?.channel || null;
+
+          const card = document.createElement('article');
+          card.className = `agenda-card${isLive ? ' is-live' : ''}`;
+          if (primaryTarget) {
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+            card.setAttribute('aria-label', `Ver ${ev.title} en ${primaryTarget.name}`);
+            const launchPrimary = () => {
+              state.zappingMode = false;
+              openChannel(primaryTarget, 0);
+            };
+            card.addEventListener('click', launchPrimary);
+            card.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                launchPrimary();
+              }
+            });
+          }
+
+          const top = document.createElement('div');
+          top.className = 'agenda-card-top';
+          const comp = document.createElement('div');
+          comp.className = 'agenda-comp';
+          if (ev.competitionImage) {
+            const cImg = document.createElement('img');
+            cImg.src = ev.competitionImage;
+            cImg.alt = '';
+            cImg.loading = 'lazy';
+            cImg.referrerPolicy = 'no-referrer';
+            comp.appendChild(cImg);
+          }
+          const compText = document.createElement('span');
+          compText.textContent = `${ev.competition || ev.sport || 'Deportes'}`;
+          comp.appendChild(compText);
+
+          const statusEl = document.createElement('span');
+          statusEl.className = `agenda-time-status tabular-nums${isLive ? ' live' : ''}`;
+          if (isLive) {
+            statusEl.innerHTML = `<span class="nav-live-dot" aria-hidden="true"></span><span>EN VIVO${ev.clock ? ` · ${ev.clock}` : ''}</span>`;
+          } else {
+            statusEl.textContent = formatKickoffTime(ev.startsAt);
+          }
+          top.appendChild(comp);
+          top.appendChild(statusEl);
+          card.appendChild(top);
+
+          const parts = Array.isArray(ev.participants) ? ev.participants : [];
+          if (parts.length === 2) {
+            const matchup = document.createElement('div');
+            matchup.className = 'agenda-matchup';
+
+            const makeTeam = (team, isAway) => {
+              const t = document.createElement('div');
+              t.className = `agenda-team${isAway ? ' away' : ''}`;
+              const img = document.createElement('img');
+              if (team.image) {
+                img.src = team.image;
+                img.alt = '';
+                img.loading = 'lazy';
+                img.referrerPolicy = 'no-referrer';
+              }
+              const name = document.createElement('span');
+              name.className = 'agenda-team-name';
+              name.textContent = team.name || '';
+              if (isAway) {
+                t.appendChild(name);
+                if (team.image) t.appendChild(img);
+              } else {
+                if (team.image) t.appendChild(img);
+                t.appendChild(name);
+              }
+              return t;
+            };
+
+            const scoreBox = document.createElement('div');
+            scoreBox.className = 'agenda-score-box tabular-nums';
+            const hasScores = parts[0].score !== null && parts[0].score !== undefined && parts[1].score !== null && parts[1].score !== undefined;
+            scoreBox.textContent = hasScores ? `${parts[0].score} - ${parts[1].score}` : (ev.score || 'vs');
+
+            matchup.appendChild(makeTeam(parts[0], false));
+            matchup.appendChild(scoreBox);
+            matchup.appendChild(makeTeam(parts[1], true));
+            card.appendChild(matchup);
+          } else {
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'agenda-event-title';
+            titleDiv.textContent = ev.title || 'Evento deportivo';
+            card.appendChild(titleDiv);
+          }
+
+          if (broadcasts.length > 0) {
+            const chRow = document.createElement('div');
+            chRow.className = 'agenda-channels';
+            for (const b of broadcasts.slice(0, 4)) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = `agenda-ch-btn${b.isExactCatalog ? ' is-primary' : ''}`;
+              btn.innerHTML = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>${b.label}</span>`;
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                state.zappingMode = false;
+                openChannel(b.channel, 0);
+              });
+              chRow.appendChild(btn);
+            }
+            card.appendChild(chRow);
+          }
+
+          frag.appendChild(card);
+        }
+        agendaGrid.appendChild(frag);
+      }
+
+      async function fetchAgenda(day = 'today') {
+        state.agendaLoading = true;
+        state.agendaError = '';
+        if (state.activeView === 'agenda' && state.agendaDay === day) {
+          renderAgendaView();
+        }
+        try {
+          const res = await fetch(`/api/agenda?day=${encodeURIComponent(day)}`);
+          if (!res.ok) throw new Error('No se pudo cargar la agenda deportiva');
+          const data = await res.json();
+          state.agendaData[day] = Array.isArray(data.events) ? data.events : [];
+          if (day === 'today') {
+            const liveCount = state.agendaData.today.filter((ev) => ev.status === 'live').length;
+            agendaLiveCount.textContent = liveCount > 0 ? String(liveCount) : '';
+          }
+        } catch (err) {
+          state.agendaError = err.message || 'Agenda temporalmente no disponible';
+        } finally {
+          state.agendaLoading = false;
+          if (state.activeView === 'agenda' && state.agendaDay === day) {
+            renderAgendaView();
+          }
+        }
+      }
+
+      let lastCatalogSig = '';
+
+      function applyCatalogPayload(data, { skipIfSame = false } = {}) {
+        const list = Array.isArray(data?.channels) ? data.channels : [];
+        if (list.length === 0) return false;
+        const sig = `${list.length}|${list[0]?.id || ''}|${list[list.length - 1]?.id || ''}|${data.checking ? 1 : 0}|${data.count247 || 0}`;
+        if (skipIfSame && sig === lastCatalogSig && state.allChannels.length > 0) {
+          return false;
+        }
+        lastCatalogSig = sig;
+        state.allChannels = list;
+        state.categories = Array.isArray(data.categories) ? data.categories : [];
+        state.categoryCounts = data.categoryCounts || {};
+        state.count247 = Number(data.count247 || 0);
+        state.zappingIds = Array.isArray(data.zappingIds) ? data.zappingIds : [];
+        state.checking = Boolean(data.checking);
+        applyFilters();
+        return true;
+      }
+
+      function hydrateCatalogFromCache() {
+        try {
+          const raw = localStorage.getItem(CATALOG_CACHE_KEY);
+          if (!raw) return false;
+          const cached = JSON.parse(raw);
+          if (cached && Array.isArray(cached.channels) && cached.channels.length > 0) {
+            return applyCatalogPayload(cached);
+          }
+        } catch {}
+        return false;
+      }
+
       async function fetchChannels() {
         try {
-          const url = state.includeAll ? '/api/channels?all=1' : '/api/channels';
-          const res = await fetch(url);
+          const res = await fetch('/api/channels');
           if (!res.ok) return;
           const data = await res.json();
-          state.allChannels = Array.isArray(data.channels) ? data.channels : [];
-          state.categories = Array.isArray(data.categories) ? data.categories : [];
-          state.categoryCounts = data.categoryCounts || {};
-          state.count247 = Number(data.count247 || 0);
-          state.zappingIds = Array.isArray(data.zappingIds) ? data.zappingIds : [];
-          state.checking = Boolean(data.checking);
-          applyFilters();
+          const changed = applyCatalogPayload(data, { skipIfSame: true });
+          if (changed && !data.checking && Array.isArray(data.channels) && data.channels.length > 0) {
+            try {
+              localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({
+                categories: data.categories,
+                categoryCounts: data.categoryCounts,
+                count247: data.count247,
+                zappingIds: data.zappingIds,
+                channels: data.channels
+              }));
+            } catch {}
+          }
 
           if (state.checking) {
             if (pollTimer) clearTimeout(pollTimer);
@@ -3115,8 +5457,72 @@
         }
       }
 
+      function updateRenderedCardsEpg() {
+        if (!state.allChannels.length || state.activeView === 'agenda') return;
+        const byId = new Map(state.allChannels.map((c) => [c.id, c]));
+        document.querySelectorAll('.channel-card[data-channel-id]').forEach((card) => {
+          const ch = byId.get(card.dataset.channelId);
+          if (!ch) return;
+          const epg = getChannelEpg(ch);
+          const catEl = card.querySelector('.channel-cat');
+          if (!catEl) return;
+          const baseGroup = ch.group || 'General';
+          const nextText = epg?.current
+            ? epg.current
+            : ch.is247
+              ? `24/7 · ${baseGroup}`
+              : baseGroup;
+          if (catEl.textContent !== nextText) {
+            catEl.textContent = nextText;
+            if (epg?.current) {
+              catEl.title = `Ahora: ${epg.current}${epg.next ? ` · Después: ${epg.next}` : ''}`;
+            } else {
+              catEl.removeAttribute('title');
+            }
+          }
+        });
+      }
+
+      async function fetchEpg() {
+        try {
+          const res = await fetch('/api/epg');
+          if (!res.ok) return;
+          const data = await res.json();
+          const rawMap = data?.nowPlaying || data?.epg;
+          if (rawMap && typeof rawMap === 'object') {
+            const normalized = {};
+            for (const [k, v] of Object.entries(rawMap)) {
+              if (!v || typeof v !== 'object') continue;
+              const entry = {
+                ...v,
+                current: v.current || v.title || '',
+                next: v.next || v.nextTitle || ''
+              };
+              normalized[k] = entry;
+              normalized[k.toLowerCase()] = entry;
+            }
+            state.epgById = normalized;
+            updateRenderedCardsEpg();
+          }
+        } catch {}
+      }
+
       loadLocalStorage();
+      hydrateCatalogFromCache();
       fetchChannels();
+      fetchEpg();
+      fetchAgenda('today');
+      if ('requestIdleCallback' in window && !isSlowNetworkDetected()) {
+        requestIdleCallback(() => {
+          ensureShakaLoaded().catch(() => {});
+        }, { timeout: 3500 });
+      }
+      setInterval(() => {
+        if (state.activeView === 'agenda') {
+          fetchAgenda(state.agendaDay);
+        }
+      }, 60000);
+      setInterval(fetchEpg, 120000);
     })();
   </script>
 </body>

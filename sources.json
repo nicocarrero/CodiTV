@@ -1,8 +1,38 @@
 [
   {
-    "id": "iptv-org-world",
-    "name": "IPTV-Org Mundial",
-    "url": "https://iptv-org.github.io/iptv/index.m3u",
+    "id": "darkcristian-ar",
+    "name": "Argentina Cable y Aire (DarkCristian)",
+    "url": "https://raw.githubusercontent.com/DarkCristian/IPTV-Argentina-EPG/main/argentina.m3u",
+    "enabled": true
+  },
+  {
+    "id": "camammoli-ar",
+    "name": "Canales Argentina (camammoli)",
+    "url": "https://raw.githubusercontent.com/camammoli/iptv/master/canales.m3u",
+    "enabled": true
+  },
+  {
+    "id": "la-lindilla-ar",
+    "name": "Lista La Lindilla Argentina",
+    "url": "https://raw.githubusercontent.com/frantdse/Lista-La-Lindilla/refs/heads/main/lista.m3u",
+    "enabled": true
+  },
+  {
+    "id": "iptv-org-ar",
+    "name": "IPTV-Org Argentina",
+    "url": "https://iptv-org.github.io/iptv/countries/ar.m3u",
+    "enabled": true
+  },
+  {
+    "id": "freetv-ar",
+    "name": "Free-TV Argentina",
+    "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_argentina.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "pluto-tv-ar",
+    "name": "Pluto TV Argentina (24/7 y Cine)",
+    "url": "https://boot.pluto.tv/v4/start?coditv_region=ar",
     "enabled": true
   },
   {
@@ -15,6 +45,48 @@
     "id": "iptvcat-argentina",
     "name": "IPTVCat Argentina",
     "url": "https://iptvcat.net/argentina__1",
+    "enabled": true
+  },
+  {
+    "id": "iptvcat-espn",
+    "name": "IPTVCat ESPN LatAm",
+    "url": "https://iptvcat.net/s/espn",
+    "enabled": true
+  },
+  {
+    "id": "iptvcat-espn-premium",
+    "name": "IPTVCat ESPN Premium",
+    "url": "https://list.iptvcat.net/my_list/s/62a03ccd8ef4ad55e981125eab8e9fa2.m3u8",
+    "enabled": true
+  },
+  {
+    "id": "iptvcat-tyc",
+    "name": "IPTVCat TyC Sports",
+    "url": "https://iptvcat.net/s/tyc",
+    "enabled": true
+  },
+  {
+    "id": "iptvcat-telefe",
+    "name": "IPTVCat Telefe",
+    "url": "https://iptvcat.net/s/telefe",
+    "enabled": true
+  },
+  {
+    "id": "iptvcat-tnt",
+    "name": "IPTVCat TNT",
+    "url": "https://iptvcat.net/s/tnt",
+    "enabled": true
+  },
+  {
+    "id": "iptvcat-latam",
+    "name": "IPTVCat Latinoamérica",
+    "url": "https://iptvcat.net/latin_america__1",
+    "enabled": true
+  },
+  {
+    "id": "iptv-org-world",
+    "name": "IPTV-Org Mundial",
+    "url": "https://iptv-org.github.io/iptv/index.m3u",
     "enabled": true
   }
 ]

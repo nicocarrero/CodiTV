@@ -1,15 +1,25 @@
 import express from 'express';
+import compression from 'compression';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { buildZappingLineup, CATEGORY_ORDER, channelMatchesQuery, PRINCIPALES_GROUP } from './lib/m3u.js';
 import {
+  buildZappingLineup,
+  CATEGORY_ORDER,
+  channelMatchesQuery,
+  EXCLUDED_STREAM_URL_RE,
+  isCuratedLineupChannel,
+  isExcludedAdultChannel
+} from './lib/m3u.js';
+import {
+  DEFAULT_CHROME_UA,
   buildSourceHeaders,
   checkChannelSources,
   fetchWithRedirects,
   isSafePublicUrl,
-  rewriteM3u8Playlist
+  rewriteM3u8Playlist,
+  sortChannelSources
 } from './lib/health.js';
 import {
   FOUR_HOURS_MS,
@@ -22,12 +32,14 @@ import {
   isExtendedLiveTier,
   isPriorityChannel,
   loadCatalogFile,
+  loadPlutoEpgCache,
   loadSources,
   runHealthCheckOnChannels,
   saveCatalogFile,
   saveSources,
   summarizeCatalog
 } from './lib/catalog.js';
+import { resolvePlutoStreamInfo } from './lib/pluto.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
@@ -58,10 +70,13 @@ export function deobfuscateUrl(val) {
 
 const app = express();
 app.set('trust proxy', true);
+app.use(compression({ threshold: 1024 }));
 app.use(express.json({ limit: '256kb' }));
 
 let channels = [];
 let indexes = buildCatalogIndexes(channels);
+let catalogVersion = 1;
+const channelsResponseCache = new Map();
 let checkAbortController = null;
 const checkState = {
   checking: false,
@@ -71,6 +86,8 @@ const checkState = {
 
 function refreshIndexes() {
   indexes = buildCatalogIndexes(channels);
+  catalogVersion++;
+  channelsResponseCache.clear();
 }
 
 function getHeaderProfileForRequest(targetUrl, sid, cid) {
@@ -233,7 +250,10 @@ async function initCatalog() {
     }
   }
   if (cached && cached.channels && cached.channels.length > 0) {
-    channels = cached.channels;
+    channels = cached.channels.map((ch) => ({
+      ...ch,
+      sources: sortChannelSources(ch.sources || [])
+    }));
     refreshIndexes();
     checkState.lastCheckAt = cached.updatedAt || null;
     const ageMs = cached.updatedAt ? Date.now() - Date.parse(cached.updatedAt) : Infinity;
@@ -250,77 +270,302 @@ async function initCatalog() {
   return true;
 }
 
-// Serve static frontend from /public
-app.use(express.static(path.join(__dirname, 'public')));
+// Serve static frontend from /public (never cache HTML entry point)
+app.use(
+  express.static(path.join(__dirname, 'public'), {
+    maxAge: '1h',
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+      }
+    }
+  })
+);
 
 // GET /api/channels
 app.get('/api/channels', (req, res) => {
-  const includeAll = req.query.all === '1' || req.query.all === 'true';
+  const includeOffline = req.query.all === '1' || req.query.all === 'true';
+  const scopeAllLive = req.query.scope === 'all' || includeOffline;
   const only247 = req.query.only247 === '1' || req.query.only247 === 'true';
   const groupFilter = typeof req.query.group === 'string' ? req.query.group.trim() : '';
   const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
 
-  let list = channels;
-  if (!includeAll) {
-    list = list.filter((ch) =>
-      ch.sources.some((s) => s.status === 'ok' || s.status === 'stale')
-    );
-  }
-  if (only247) {
-    list = list.filter((ch) => Boolean(ch.is247));
-  }
-  if (groupFilter && groupFilter !== 'Todos') {
-    list = list.filter((ch) => ch.group === groupFilter);
-  }
-  if (q) {
-    list = list.filter((ch) => channelMatchesQuery(ch, q));
-  }
+  const cacheKey = `${catalogVersion}|${checkState.checking ? 1 : 0}|${includeOffline ? 1 : 0}|${scopeAllLive ? 1 : 0}|${only247 ? 1 : 0}|${groupFilter}|${q}`;
+  let cachedEntry = channelsResponseCache.get(cacheKey);
+  if (!cachedEntry) {
+    const isZeroBwLiveSource = (s) =>
+      s?.status === 'ok' &&
+      (/^https:\/\//i.test(s.url || '') ||
+        (s.url || '').startsWith('/api/nuvia-stream/') ||
+        (s.url || '').startsWith('/api/pluto-stream/')) &&
+      !/(opencaster\.com|canal10junin-100056)/i.test(s.url || '') &&
+      !EXCLUDED_STREAM_URL_RE.test(s.url || '');
 
-  // Compute unique ordered categories from the base filtered availability list
-  const available = includeAll
-    ? channels
-    : channels.filter((ch) =>
-        ch.sources.some((s) => s.status === 'ok' || s.status === 'stale')
+    const isLiveChannel = (ch) =>
+      !isExcludedAdultChannel(ch) &&
+      (includeOffline
+        ? (ch.sources || []).some((s) => s.status === 'ok')
+        : (ch.sources || []).some(isZeroBwLiveSource));
+
+    let basePool = includeOffline
+      ? channels.filter((ch) => !isExcludedAdultChannel(ch))
+      : channels.filter(isLiveChannel);
+    if (!scopeAllLive) {
+      const curated = basePool.filter(isCuratedLineupChannel);
+      if (curated.length > 0) basePool = curated;
+    }
+
+    let list = basePool;
+    if (only247) {
+      list = list.filter((ch) => Boolean(ch.is247));
+    }
+    if (groupFilter && groupFilter !== 'Todos' && groupFilter !== 'Todas') {
+      list = list.filter((ch) => ch.group === groupFilter);
+    }
+    if (q) {
+      list = list.filter((ch) => channelMatchesQuery(ch, q));
+    }
+
+    // Compute unique ordered categories from the active base availability list
+    const groupCounts = new Map();
+    let count247 = 0;
+    for (const ch of basePool) {
+      if (ch.is247) count247++;
+      const g = ch.group || 'Otros';
+      groupCounts.set(g, (groupCounts.get(g) || 0) + 1);
+    }
+    const catOrder = new Map(CATEGORY_ORDER.map((c, i) => [c, i]));
+    const categories = Array.from(groupCounts.keys()).sort((a, b) => {
+      const ia = catOrder.has(a) ? catOrder.get(a) : 999;
+      const ib = catOrder.has(b) ? catOrder.get(b) : 999;
+      if (ia !== ib) return ia - ib;
+      return a.localeCompare(b, 'es');
+    });
+
+    const zappingIds = buildZappingLineup(basePool).map((ch) => ch.id);
+
+    const pickCleanSources = (sources) => {
+      const nonLegacy = (sources || []).filter(
+        (s) =>
+          !/^yt(live)?:\/\//i.test(s.url || '') &&
+          !EXCLUDED_STREAM_URL_RE.test(s.url || '')
       );
-  const groupCounts = new Map();
-  let count247 = 0;
-  for (const ch of available) {
-    if (ch.is247) count247++;
-    const g = ch.group || 'General';
-    groupCounts.set(g, (groupCounts.get(g) || 0) + 1);
+      if (includeOffline) return nonLegacy;
+      return nonLegacy.filter(isZeroBwLiveSource).slice(0, 3);
+    };
+
+    const maskedList = list.map((ch) => ({
+      id: ch.id,
+      tvgId: ch.tvgId || '',
+      name: ch.name,
+      logo: ch.logo || '',
+      group: ch.group || 'Otros',
+      quality: ch.quality || '',
+      ...(Array.isArray(ch.aliases) && ch.aliases.length > 0 ? { aliases: ch.aliases } : {}),
+      isPrincipal: Boolean(ch.isPrincipal),
+      is247: Boolean(ch.is247),
+      sources: pickCleanSources(ch.sources).map((s) => {
+        const out = {
+          url: obfuscateUrl(s.url),
+          status: s.status
+        };
+        if (s.server) out.server = s.server;
+        if (s.quality) out.quality = s.quality;
+        if (s.referrer) out.referrer = s.referrer;
+        if (s.userAgent) out.userAgent = s.userAgent;
+        if (typeof s.latency === 'number') out.latency = s.latency;
+        return out;
+      })
+    }));
+
+    const jsonBody = JSON.stringify({
+      total: maskedList.length,
+      categories,
+      categoryCounts: Object.fromEntries(groupCounts),
+      count247,
+      zappingIds,
+      checking: checkState.checking,
+      channels: maskedList
+    });
+    const etag = `"v${catalogVersion}-${crypto.createHash('sha1').update(jsonBody).digest('hex').slice(0, 12)}"`;
+    if (channelsResponseCache.size > 40) channelsResponseCache.clear();
+    cachedEntry = { jsonBody, etag };
+    channelsResponseCache.set(cacheKey, cachedEntry);
   }
-  const catOrder = new Map(CATEGORY_ORDER.map((c, i) => [c, i]));
-  const categories = Array.from(groupCounts.keys()).sort((a, b) => {
-    const ia = catOrder.has(a) ? catOrder.get(a) : 999;
-    const ib = catOrder.has(b) ? catOrder.get(b) : 999;
-    if (ia !== ib) return ia - ib;
-    return a.localeCompare(b, 'es');
-  });
 
-  const zappingIds = buildZappingLineup(channels).map((ch) => ch.id);
-
-  const maskedList = list.map((ch) => ({
-    ...ch,
-    sources: ch.sources.map((s) => ({
-      ...s,
-      url: obfuscateUrl(s.url)
-    }))
-  }));
-
-  res.json({
-    total: maskedList.length,
-    categories,
-    categoryCounts: Object.fromEntries(groupCounts),
-    count247,
-    zappingIds,
-    checking: checkState.checking,
-    channels: maskedList
-  });
+  res.setHeader('ETag', cachedEntry.etag);
+  res.setHeader('Cache-Control', checkState.checking ? 'no-cache' : 'public, max-age=20');
+  if (req.headers['if-none-match'] === cachedEntry.etag) {
+    return res.status(304).end();
+  }
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  return res.status(200).send(cachedEntry.jsonBody);
 });
 
 // GET /api/health
 app.get('/api/health', (_req, res) => {
   res.json(summarizeCatalog(channels, checkState));
+});
+
+const nuviaStreamCache = new Map();
+const agendaCache = new Map();
+
+async function resolveNuviaStreamInfo(sourceId) {
+  const cleanId = String(sourceId || '').replace(/\.m3u8$/i, '').trim();
+  if (!/^[a-f0-9-]{8,64}$/i.test(cleanId)) {
+    throw new Error('Identificador de señal inválido');
+  }
+  const now = Date.now();
+  const cached = nuviaStreamCache.get(cleanId);
+  if (cached && cached.expiresAtMs > now) {
+    return cached.data;
+  }
+
+  const upstream = await fetch(`https://nuvia.jns.lol/api/channels/${encodeURIComponent(cleanId)}/stream`, {
+    headers: {
+      'User-Agent': DEFAULT_CHROME_UA,
+      Accept: 'application/json'
+    },
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!upstream.ok) {
+    throw new Error(`Señal no disponible (${upstream.status})`);
+  }
+  const raw = await upstream.json();
+  if (!raw?.playUrl) {
+    throw new Error('Señal sin flujo de video activo');
+  }
+  const playUrl = raw.playUrl.startsWith('http')
+    ? raw.playUrl
+    : `https://nuvia.jns.lol${raw.playUrl}`;
+  const info = {
+    type: raw.type === 'dash' ? 'dash' : 'hls',
+    playUrl,
+    clearKeys: raw.clearKeys && typeof raw.clearKeys === 'object' ? raw.clearKeys : null,
+    channelKey: raw.channelKey || '',
+    expiresAt: raw.expiresAt || null
+  };
+  const expMs = raw.expiresAt ? Date.parse(raw.expiresAt) - 15000 : now + 45000;
+  nuviaStreamCache.set(cleanId, {
+    data: info,
+    expiresAtMs: Math.max(now + 10000, Math.min(expMs, now + 60000))
+  });
+  return info;
+}
+
+// GET /api/nuvia-stream/:sourceId (returns JSON metadata if ?json=1, else 302 redirect to direct CDN)
+app.get(['/api/nuvia-stream/:sourceId', '/api/nuvia-stream/:sourceId.m3u8'], async (req, res) => {
+  try {
+    const info = await resolveNuviaStreamInfo(req.params.sourceId);
+    res.set('Cache-Control', 'no-store');
+    if (req.query.json === '1' || req.query.json === 'true') {
+      return res.json(info);
+    }
+    return res.redirect(302, info.playUrl);
+  } catch (err) {
+    return res.status(502).json({ error: err.message || 'No se pudo resolver la señal' });
+  }
+});
+
+// GET /api/pluto-stream/:channelId (rewrites Pluto v4 master manifest with seg=0 so video segments stream direct from CDN)
+app.get(['/api/pluto-stream/:channelId', '/api/pluto-stream/:channelId.m3u8'], async (req, res) => {
+  try {
+    let info = await resolvePlutoStreamInfo(req.params.channelId);
+    let upstream = await fetch(info.streamUrl, {
+      headers: info.headers,
+      signal: AbortSignal.timeout(9000)
+    });
+    if (upstream.status === 401 || upstream.status === 403) {
+      await upstream.body?.cancel().catch(() => {});
+      info = await resolvePlutoStreamInfo(req.params.channelId, { forceRefresh: true });
+      upstream = await fetch(info.streamUrl, {
+        headers: info.headers,
+        signal: AbortSignal.timeout(9000)
+      });
+    }
+    if (!upstream.ok) {
+      await upstream.body?.cancel().catch(() => {});
+      return res.status(502).json({ error: `Pluto TV devolvió ${upstream.status}` });
+    }
+    const text = await upstream.text();
+    if (!text.includes('#EXTM3U') || /ptv_takedownslates|takedownslate|slate_loop/i.test(text)) {
+      return res.status(502).json({ error: 'Canal de Pluto TV sin programación activa' });
+    }
+    const finalUrl = upstream.url || info.streamUrl;
+    const rewritten = rewriteM3u8Playlist(text, finalUrl, '/proxy?seg=0&url=', { proxySegments: false });
+    res.set({
+      'Access-Control-Allow-Origin': '*',
+      'Content-Type': 'application/vnd.apple.mpegurl; charset=utf-8',
+      'Cache-Control': 'no-store'
+    });
+    return res.status(200).send(rewritten);
+  } catch (err) {
+    return res.status(502).json({ error: err.message || 'No se pudo reproducir canal de Pluto TV' });
+  }
+});
+
+// GET /api/epg (current and next program guide from Pluto AR timelines)
+app.get('/api/epg', async (_req, res) => {
+  try {
+    const epg = await loadPlutoEpgCache();
+    const now = Date.now();
+    const nowPlaying = {};
+    for (const [tvgId, items] of Object.entries(epg.channels || {})) {
+      if (!Array.isArray(items) || items.length === 0) continue;
+      const current = items.find((it) => it.start <= now && it.stop > now) || items[0];
+      const next = items.find((it) => it.start >= (current?.stop || now));
+      if (current) {
+        nowPlaying[tvgId] = {
+          title: current.title,
+          desc: current.desc || '',
+          start: current.start,
+          stop: current.stop,
+          nextTitle: next?.title || ''
+        };
+      }
+    }
+    res.set('Cache-Control', 'public, max-age=60');
+    return res.json({ updatedAt: epg.updatedAt || null, nowPlaying });
+  } catch {
+    return res.json({ updatedAt: null, nowPlaying: {} });
+  }
+});
+
+// GET /api/agenda?day=today|tomorrow (live & upcoming sports schedule)
+app.get('/api/agenda', async (req, res) => {
+  const day = req.query.day === 'tomorrow' ? 'tomorrow' : 'today';
+  const now = Date.now();
+  const cached = agendaCache.get(day);
+  if (cached && now - cached.fetchedAt < 60 * 1000) {
+    return res.json(cached.data);
+  }
+  try {
+    const upstream = await fetch(`https://nuvia.jns.lol/api/events?day=${day}`, {
+      headers: {
+        'User-Agent': DEFAULT_CHROME_UA,
+        Accept: 'application/json'
+      },
+      signal: AbortSignal.timeout(9000)
+    });
+    if (!upstream.ok) {
+      if (cached) return res.json(cached.data);
+      return res.status(502).json({ error: `No se pudo obtener la agenda (${upstream.status})` });
+    }
+    const raw = await upstream.json();
+    const data = {
+      day,
+      updatedAt: new Date().toISOString(),
+      events: Array.isArray(raw?.events) ? raw.events : []
+    };
+    agendaCache.set(day, { data, fetchedAt: now });
+    res.set('Cache-Control', 'public, max-age=30');
+    return res.json(data);
+  } catch (err) {
+    if (cached) return res.json(cached.data);
+    return res.status(502).json({ error: err.message || 'Error consultando agenda deportiva' });
+  }
 });
 
 // POST /api/recheck/:id
@@ -330,8 +575,18 @@ app.post('/api/recheck/:id', async (req, res) => {
     return res.status(404).json({ error: 'Canal no encontrado' });
   }
   await checkChannelSources(channel);
+  catalogVersion++;
+  channelsResponseCache.clear();
   await saveCatalogFile(CATALOG_PATH, channels).catch(() => {});
-  res.json({ channel });
+  res.json({
+    channel: {
+      ...channel,
+      sources: channel.sources.map((s) => ({
+        ...s,
+        url: obfuscateUrl(s.url)
+      }))
+    }
+  });
 });
 
 // GET /api/sources
@@ -431,6 +686,19 @@ app.get('/proxy', async (req, res) => {
   const profile = getHeaderProfileForRequest(rawUrl, sidParam, cid);
   const sid = sidParam || makeSid(profile);
   const headers = buildSourceHeaders(profile);
+  try {
+    const targetHost = new URL(rawUrl).hostname.toLowerCase();
+    if (
+      targetHost === 'pluto.tv' ||
+      targetHost.endsWith('.pluto.tv') ||
+      targetHost === 'plutotv.net' ||
+      targetHost.endsWith('.plutotv.net')
+    ) {
+      headers['X-Forwarded-For'] = '181.46.0.1';
+    }
+  } catch {
+    // ignore URL parse error (already validated by isSafePublicUrl)
+  }
   if (req.headers.range) {
     headers['Range'] = req.headers.range;
   }
@@ -461,10 +729,17 @@ app.get('/proxy', async (req, res) => {
     if (isPlaylist) {
       const text = await upstream.text();
       if (text.trimStart().startsWith('#EXTM3U')) {
+        const proxySegments =
+          req.query.seg === '1'
+            ? true
+            : req.query.seg === '0'
+            ? false
+            : Boolean(profile.userAgent || profile.referrer);
+        const segFlag = proxySegments ? '1' : '0';
         const proxyPrefix = sid
-          ? `/proxy?sid=${encodeURIComponent(sid)}&url=`
-          : `/proxy?url=`;
-        const rewritten = rewriteM3u8Playlist(text, finalUrl, proxyPrefix);
+          ? `/proxy?seg=${segFlag}&sid=${encodeURIComponent(sid)}&url=`
+          : `/proxy?seg=${segFlag}&url=`;
+        const rewritten = rewriteM3u8Playlist(text, finalUrl, proxyPrefix, { proxySegments });
         res.setHeader('Content-Type', 'application/vnd.apple.mpegurl; charset=utf-8');
         return res.status(200).send(rewritten);
       }

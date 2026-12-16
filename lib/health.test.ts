@@ -78,14 +78,75 @@ test('extractFirstVariantUri and parseMediaPlaylistInfo parse relative URIs clea
   );
 
   const media = `#EXTM3U
+#EXT-X-TARGETDURATION:6
 #EXT-X-MEDIA-SEQUENCE:42
-#EXTINF:4.0,
+#EXT-X-PROGRAM-DATE-TIME:2026-12-13T18:00:00.000Z
+#EXTINF:6.0,
 seg42.ts
-#EXTINF:4.0,
+#EXTINF:6.0,
 seg43.ts
 `;
   const info = parseMediaPlaylistInfo(media, 'https://cdn.test/live/720p/index.m3u8');
   assert.equal(info.mediaSequence, 42);
+  assert.equal(info.targetDurationSec, 6);
+  assert.equal(info.lastProgramDateTimeMs, Date.parse('2026-12-13T18:00:00.000Z'));
   assert.equal(info.firstSegmentUri, 'https://cdn.test/live/720p/seg42.ts');
   assert.equal(info.lastSegmentUri, 'https://cdn.test/live/720p/seg43.ts');
+});
+
+test('sortChannelSources prefers direct https sources over http or header-gated ones', () => {
+  const sorted = sortChannelSources([
+    { url: 'http://fast.example.com/live.m3u8', status: 'ok', latency: 80 },
+    { url: 'https://hdr.example.com/live.m3u8', status: 'ok', latency: 90, referrer: 'https://ref.test' },
+    { url: 'https://direct.example.com/live.m3u8', status: 'ok', latency: 500 }
+  ]);
+  assert.equal(sorted[0].url, 'https://direct.example.com/live.m3u8');
+});
+
+test('rewriteM3u8Playlist with proxySegments=false keeps https segments direct while proxying sub-playlists and http segments', () => {
+  const master = `#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=1200000
+720p/live.m3u8
+`;
+  const rewrittenMaster = rewriteM3u8Playlist(
+    master,
+    'https://origin.example.com/master.m3u8',
+    '/proxy?seg=0&url=',
+    { proxySegments: false }
+  );
+  assert.match(rewrittenMaster, /\/proxy\?seg=0&url=https%3A%2F%2Forigin\.example\.com%2F720p%2Flive\.m3u8/);
+
+  const media = `#EXTM3U
+#EXT-X-KEY:METHOD=AES-128,URI="keys/k.bin"
+#EXTINF:4.0,
+seg1.ts
+http://plain.example.com/seg2.ts
+`;
+  const rewrittenMedia = rewriteM3u8Playlist(
+    media,
+    'https://cdn.example.com/720p/live.m3u8',
+    '/proxy?seg=0&url=',
+    { proxySegments: false }
+  );
+  assert.match(rewrittenMedia, /URI="https:\/\/cdn\.example\.com\/720p\/keys\/k\.bin"/);
+  assert.match(rewrittenMedia, /^https:\/\/cdn\.example\.com\/720p\/seg1\.ts$/m);
+  assert.match(rewrittenMedia, /\/proxy\?seg=0&url=http%3A%2F%2Fplain\.example\.com%2Fseg2\.ts/);
+});
+
+test('sortChannelSources always prefers direct https over http and keeps geo direct https ahead of proxied geo', () => {
+  const sorted = sortChannelSources([
+    { url: 'http://cdn.example.com/live.m3u8', status: 'geo', latency: 100 },
+    { url: 'https://cdn.example.com/live.m3u8', status: 'geo', latency: 250 },
+    { url: 'http://fast-http.example.com/live.m3u8', status: 'ok', latency: 80 },
+    { url: 'https://hls.example.com/live.m3u8', status: 'ok', latency: 3200 }
+  ]);
+  assert.deepEqual(
+    sorted.map((s) => s.url),
+    [
+      'https://hls.example.com/live.m3u8',
+      'http://fast-http.example.com/live.m3u8',
+      'https://cdn.example.com/live.m3u8',
+      'http://cdn.example.com/live.m3u8'
+    ]
+  );
 });
