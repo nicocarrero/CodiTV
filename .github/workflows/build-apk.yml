@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set custom CodiTV URL if provided
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.coditv_url != '' }}
@@ -43,16 +43,20 @@ jobs:
           '
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDKM=$(command -v sdkmanager || find "${ANDROID_HOME}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)
+          if [ -n "$SDKM" ] && [ -x "$SDKM" ]; then
+            yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          fi
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.7"
 
@@ -63,15 +67,19 @@ jobs:
         run: cp android/app/build/outputs/apk/debug/app-debug.apk CodiTV.apk
 
       - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: CodiTV-AndroidTV-APK
           path: CodiTV.apk
 
       - name: Publish Direct Download Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: tv-latest
-          name: CodiTV Android TV
-          files: CodiTV.apk
-          overwrite_files: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view tv-latest >/dev/null 2>&1; then
+            gh release upload tv-latest CodiTV.apk --clobber
+          else
+            gh release create tv-latest CodiTV.apk \
+              --title "CodiTV Android TV" \
+              --notes "APK para Android TV / Google TV (compatible con Downloader)"
+          fi
