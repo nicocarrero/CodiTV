@@ -1048,6 +1048,19 @@
       display: block;
     }
 
+    .player-overlay.landscape-forced {
+      width: 100vh;
+      width: 100dvh;
+      height: 100vw;
+      height: 100dvw;
+      top: 50%;
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+    }
+
     .player-video {
       position: relative;
       z-index: 1;
@@ -1056,6 +1069,7 @@
       object-fit: contain;
       background: #000000;
       display: block;
+      transition: opacity 140ms ease;
     }
 
     .player-hud {
@@ -2368,7 +2382,7 @@
 
   <!-- Fullscreen Television Player -->
   <section id="playerOverlay" class="player-overlay" role="dialog" aria-modal="true" aria-label="Reproductor de TV">
-    <video id="videoEl" class="player-video" playsinline autoplay preload="auto"></video>
+    <video id="videoEl" class="player-video" playsinline webkit-playsinline autoplay preload="auto" disablepictureinpicture poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="></video>
 
     <div id="playerSpinner" class="tv-osd-loading visible" aria-live="polite">
       <div class="tv-osd-bars" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -3867,6 +3881,7 @@
         hlsInstance.on(window.Hls.Events.FRAG_BUFFERED, () => {
           if (videoEl.error) return;
           if (videoEl.readyState >= 2) {
+            videoEl.style.opacity = '1';
             clearWatchdog();
             hideToast();
             playerSpinner.classList.remove('visible');
@@ -3964,6 +3979,7 @@
 
       async function stopPlaybackEngines() {
         activePlaybackEngine = null;
+        videoEl.style.opacity = '0';
         videoEl.style.display = 'block';
         if (hlsInstance) {
           try {
@@ -4571,6 +4587,14 @@
       }
 
       function unlockScreenOrientation() {
+        state.nativeLandscape = false;
+        isLandscapeForced = false;
+        playerOverlay.classList.remove('landscape-forced');
+        try {
+          if (window.CodiNative && typeof window.CodiNative.setLandscape === 'function') {
+            window.CodiNative.setLandscape(false);
+          }
+        } catch {}
         try {
           if (screen.orientation && typeof screen.orientation.unlock === 'function') {
             Promise.resolve(screen.orientation.unlock()).catch(() => {});
@@ -4651,29 +4675,76 @@
         wakeHud();
       }
 
-      function toggleFullscreenLandscape() {
-        if (!document.fullscreenElement) {
-          const req = playerOverlay.requestFullscreen?.();
-          if (req && typeof req.then === 'function') {
-            req
-              .then(() => {
-                try {
-                  if (screen.orientation && typeof screen.orientation.lock === 'function') {
-                    screen.orientation.lock('landscape').catch(() => {});
-                  }
-                } catch {}
-              })
-              .catch(() => {});
+      let isLandscapeForced = false;
+
+      function getFullscreenEl() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      async function toggleFullscreenLandscape() {
+        const currentlyActive = Boolean(getFullscreenEl() || isLandscapeForced || state.nativeLandscape);
+        if (currentlyActive) {
+          if (document.fullscreenElement) {
+            document.exitFullscreen?.().catch(() => {});
+          } else if (document.webkitFullscreenElement) {
+            try { document.webkitExitFullscreen?.(); } catch {}
           }
-        } else {
-          document.exitFullscreen?.().catch(() => {});
           unlockScreenOrientation();
+          return;
         }
+
+        let rotatedNatively = false;
+        try {
+          if (window.CodiNative && typeof window.CodiNative.setLandscape === 'function') {
+            window.CodiNative.setLandscape(true);
+            state.nativeLandscape = true;
+            rotatedNatively = true;
+          }
+        } catch {}
+
+        try {
+          const reqFn = playerOverlay.requestFullscreen || playerOverlay.webkitRequestFullscreen;
+          if (typeof reqFn === 'function') {
+            const p = reqFn.call(playerOverlay);
+            if (p && typeof p.then === 'function') {
+              await p.catch(() => {});
+            }
+          }
+        } catch {}
+
+        if (!rotatedNatively) {
+          try {
+            if (screen.orientation && typeof screen.orientation.lock === 'function') {
+              await screen.orientation.lock('landscape');
+              rotatedNatively = true;
+            }
+          } catch {}
+        }
+
+        // If browser/WebView ignored orientation lock and viewport is still portrait, apply CSS horizontal mode
+        setTimeout(() => {
+          if (!state.playerOpen) return;
+          if (window.innerHeight > window.innerWidth && !state.nativeLandscape) {
+            isLandscapeForced = true;
+            playerOverlay.classList.add('landscape-forced');
+          }
+        }, 220);
       }
 
       document.addEventListener('fullscreenchange', () => {
-        if (!document.fullscreenElement) {
+        if (!getFullscreenEl() && !isLandscapeForced && !state.nativeLandscape) {
           unlockScreenOrientation();
+        }
+      });
+      document.addEventListener('webkitfullscreenchange', () => {
+        if (!getFullscreenEl() && !isLandscapeForced && !state.nativeLandscape) {
+          unlockScreenOrientation();
+        }
+      });
+      window.addEventListener('resize', () => {
+        if (isLandscapeForced && window.innerWidth > window.innerHeight) {
+          isLandscapeForced = false;
+          playerOverlay.classList.remove('landscape-forced');
         }
       });
 
@@ -4727,8 +4798,13 @@
         }
       };
 
+      videoEl.addEventListener('loadeddata', () => {
+        if (!videoEl.error) videoEl.style.opacity = '1';
+      });
+
       videoEl.addEventListener('playing', () => {
         if (videoEl.error) return;
+        videoEl.style.opacity = '1';
         updatePlayPauseIcon();
         clearWatchdog();
         hideToast();

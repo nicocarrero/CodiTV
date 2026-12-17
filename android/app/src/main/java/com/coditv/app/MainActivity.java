@@ -3,6 +3,8 @@ package com.coditv.app;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -18,6 +20,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -52,6 +55,21 @@ public class MainActivity extends Activity {
 
     private String currentUrl;
     private boolean pageHadError = false;
+    private FrameLayout rootLayout;
+    private View customFullscreenView;
+    private WebChromeClient.CustomViewCallback customViewCallback;
+
+    public class CodiNativeBridge {
+        @JavascriptInterface
+        public void setLandscape(boolean landscape) {
+            runOnUiThread(() -> {
+                setRequestedOrientation(landscape
+                        ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                        : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                enableImmersiveMode();
+            });
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -63,14 +81,15 @@ public class MainActivity extends Activity {
 
         currentUrl = resolveInitialUrl();
 
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#080A0F"));
+        rootLayout = new FrameLayout(this);
+        rootLayout.setBackgroundColor(Color.parseColor("#080A0F"));
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#080A0F"));
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
+        webView.addJavascriptInterface(new CodiNativeBridge(), "CodiNative");
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -150,26 +169,63 @@ public class MainActivity extends Activity {
             }
         });
 
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public Bitmap getDefaultVideoPoster() {
+                Bitmap bmp = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+                bmp.eraseColor(Color.BLACK);
+                return bmp;
+            }
 
-        root.addView(webView, new FrameLayout.LayoutParams(
+            @Override
+            public void onShowCustomView(View view, CustomViewCallback callback) {
+                if (customFullscreenView != null) {
+                    callback.onCustomViewHidden();
+                    return;
+                }
+                customFullscreenView = view;
+                customViewCallback = callback;
+                customFullscreenView.setBackgroundColor(Color.BLACK);
+                rootLayout.addView(customFullscreenView, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                ));
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                enableImmersiveMode();
+            }
+
+            @Override
+            public void onHideCustomView() {
+                if (customFullscreenView == null) return;
+                rootLayout.removeView(customFullscreenView);
+                customFullscreenView = null;
+                if (customViewCallback != null) {
+                    customViewCallback.onCustomViewHidden();
+                    customViewCallback = null;
+                }
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                enableImmersiveMode();
+            }
+        });
+
+        rootLayout.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
         buildLoadingOverlay();
-        root.addView(loadingOverlay, new FrameLayout.LayoutParams(
+        rootLayout.addView(loadingOverlay, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
         buildSetupOverlay();
-        root.addView(setupOverlay, new FrameLayout.LayoutParams(
+        rootLayout.addView(setupOverlay, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
-        setContentView(root);
+        setContentView(rootLayout);
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
